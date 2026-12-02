@@ -3,6 +3,7 @@
 Jalankan:  streamlit run dashboard/app.py
 Data bawaan dibaca dari data/clean dan data/analysis (hasil notebook 01-04). Data baru dapat diunggah lewat sidebar."""
 from pathlib import Path
+import os
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -23,6 +24,20 @@ def load_default():
     dt = pd.read_csv(CLEAN / "transaction_details.csv")
     pr = pd.read_csv(CLEAN / "products.csv")
     br = pd.read_csv(CLEAN / "branches.csv")
+    return tx, dt, pr, br
+
+
+@st.cache_data(ttl=60)
+def load_from_postgres(db_url):
+    try:
+        import psycopg2
+    except ImportError as e:
+        raise RuntimeError("Driver PostgreSQL (psycopg2-binary) belum terpasang. Tambahkan ke requirements.txt / pip install psycopg2-binary.") from e
+    with psycopg2.connect(db_url) as conn:
+        tx = pd.read_sql("SELECT * FROM transactions", conn, parse_dates=["transaction_date"])
+        dt = pd.read_sql("SELECT * FROM transaction_details", conn)
+        pr = pd.read_sql("SELECT * FROM products", conn)
+        br = pd.read_sql("SELECT * FROM branches", conn)
     return tx, dt, pr, br
 
 
@@ -126,9 +141,10 @@ def ch_line(wide, judul, ylabel, zero=True, unit=False):
 # ------------------------------------------------------------------ sidebar: sumber data & filter
 st.title("Dashboard Penjualan dan Stok Kios Sumber Urip")
 st.sidebar.header("Sumber data")
-mode = st.sidebar.radio("Pilih sumber data", ["Data bawaan (hasil pipeline)", "Unggah file CSV"])
+mode = st.sidebar.radio("Pilih sumber data", ["Data bawaan (hasil pipeline)", "Unggah file CSV", "Live Database (PostgreSQL)"])
 tx, dt, pr, br = load_default()
 using_upload = False
+using_db = False
 if mode == "Unggah file CSV":
     st.sidebar.caption("Unggah file hasil cleaning (skema sama dengan data/clean).")
     up_tx = st.sidebar.file_uploader("transactions.csv", type=["csv"])
@@ -152,10 +168,32 @@ if mode == "Unggah file CSV":
             st.success(f"Data unggahan dipakai: {len(tx):,} transaksi, {len(dt):,} baris detail.")
     else:
         st.info("Unggah kedua file untuk memakai data sendiri. Sementara ini ditampilkan data bawaan.")
+elif mode == "Live Database (PostgreSQL)":
+    db_url = os.environ.get("DATABASE_URL")
+    if not db_url:
+        try:
+            db_url = st.secrets.get("DATABASE_URL")
+        except Exception:
+            db_url = None
+    if st.sidebar.button("Muat ulang data terbaru"):
+        load_from_postgres.clear()
+    if not db_url:
+        st.warning("DATABASE_URL belum diatur di Streamlit Secrets / environment variable. Menampilkan data bawaan.")
+    else:
+        try:
+            tx_db, dt_db, pr_db, br_db = load_from_postgres(db_url)
+            tx_db["transaction_date"] = pd.to_datetime(tx_db.transaction_date)
+            tx, dt, pr, br, using_db = tx_db, dt_db, pr_db, br_db, True
+            st.success(f"Terhubung ke PostgreSQL (live): {len(tx):,} transaksi, {len(dt):,} baris detail.")
+        except Exception as e:
+            st.error(f"Gagal membaca PostgreSQL: {e}")
+            st.warning("Menampilkan data bawaan sebagai cadangan.")
 
 fact = build_fact(tx, dt, pr, br)
 if using_upload:
     st.info("Sumber data: file unggahan.")
+elif using_db:
+    st.info("Sumber data: PostgreSQL (live).")
 
 st.sidebar.header("Filter")
 dmin, dmax = fact.transaction_date.min().date(), fact.transaction_date.max().date()
@@ -261,8 +299,15 @@ with tab_stok:
         b_opts = sorted(rec.branch_name.unique()); s_opts = ["Habis", "Restock segera", "Waspada", "Aman"]
         sb = st.multiselect("Cabang (stok)", b_opts, default=b_opts)
         ss = st.multiselect("Status", s_opts, default=["Habis", "Restock segera"])
-        view = rec[rec.branch_name.isin(sb) & rec.status_restock.isin(ss)]
-        st.dataframe(view[["branch_name", "product_name", "category", "stok_sekarang", "minimum_stock", "rata2_permintaan_harian", "hari_cakupan_stok", "titik_pesan", "status_restock", "saran_jumlah_pesan"]])
+        view = rec[rec.branch_name.isin(sb) & rec.status_restock.isin(ss)].copy()
+        if "risiko_stok" in view.columns:
+            badge = {"Kritis": "🔴 Kritis", "Waspada": "🟡 Waspada", "Aman": "🟢 Aman"}
+            view["risiko_stok"] = view["risiko_stok"].map(lambda x: badge.get(x, x))
+        cols_show = ["branch_name", "product_name", "category", "stok_sekarang", "minimum_stock", "rata2_permintaan_harian", "hari_cakupan_stok", "titik_pesan", "status_restock", "saran_jumlah_pesan"]
+        for extra in ["risiko_stok", "prediksi_risiko_periode_depan", "prob_kritis_pct"]:
+            if extra in view.columns:
+                cols_show.append(extra)
+        st.dataframe(view[cols_show])
         st.download_button("Unduh daftar restock (CSV)", data=view.to_csv(index=False).encode("utf-8"), file_name="restock_recommendation.csv", mime="text/csv")
         with st.expander("Cara menghitung rekomendasi"):
             st.write("Titik pesan = permintaan harian × lead time + stok pengaman (1,65 × simpangan baku × √lead time), minimal sama dengan stok minimum. "
@@ -274,7 +319,7 @@ with tab_pred:
     if fc.empty or hist.empty or using_upload:
         st.info("Prediksi tersedia untuk data bawaan (hasil notebook 04).")
     else:
-        st.caption("Prediksi unit terjual per minggu. Riwayat data masih pendek (sekitar 12 minggu), sehingga hasilnya dibaca sebagai gambaran awal.")
+        st.caption("Prediksi unit terjual per minggu dari riwayat 10 bulan (sekitar 43 minggu). Nilai dibaca sebagai gambaran tren awal.")
         pc = st.selectbox("Kategori", sorted(fc.category.unique()))
         pb = st.selectbox("Cabang", ["Semua cabang"] + sorted(fc.branch_name.unique()))
         h = hist[hist.category == pc]; p = fc[fc.category == pc]
@@ -284,9 +329,14 @@ with tab_pred:
         both = pd.concat([a, q], axis=1).sort_index()
         both.index = pd.to_datetime(both.index)
         ch_line(both, f"Permintaan Mingguan {pc}{' di ' + pb if pb != 'Semua cabang' else ' di Semua Cabang'}: Aktual dan Prediksi", "Permintaan (unit per minggu)", zero=False, unit=True)
-        st.subheader("Perbandingan model (data uji = 3 minggu terakhir)")
+        st.subheader("Perbandingan model permintaan mingguan (data uji = 3 minggu terakhir)")
         st.dataframe(mcmp)
         st.caption("Model terbaik dipilih berdasarkan MAE terkecil. Jika model sederhana menang, itu wajar untuk data pendek.")
+        ccmp = load_analysis("stock_risk_classification_comparison")
+        if not ccmp.empty:
+            st.subheader("Perbandingan model klasifikasi risiko stok (3 kelas: Aman, Waspada, Kritis)")
+            st.dataframe(ccmp)
+            st.caption("Dievaluasi pada unseen test period (t → t+1) tanpa data leakage; fitur rekayasa dibandingkan dengan fitur dasar.")
 
 # ------------------------------------------------------------------ tab 6: tentang data
 with tab_info:
@@ -297,4 +347,4 @@ with tab_info:
         st.markdown("**Masalah data yang ditemukan (assessing)**"); st.dataframe(ar)
     if not cl.empty:
         st.markdown("**Penanganan yang dilakukan (cleaning log)**"); st.dataframe(cl)
-    st.markdown("**Keterbatasan**: periode data 3 bulan; belum ada data retur dan servis; waktu tunggu pemasok masih berupa asumsi. Perbarui dengan data transaksi terbaru dari buku Sumber Urip secara berkala.")
+    st.markdown("**Keterbatasan**: periode data 10 bulan (Jan–Okt 2026, simulasi referensi buku Sumber Urip); belum ada data retur; waktu tunggu pemasok masih berupa asumsi. Perbarui dengan data transaksi terbaru dari buku Sumber Urip secara berkala.")

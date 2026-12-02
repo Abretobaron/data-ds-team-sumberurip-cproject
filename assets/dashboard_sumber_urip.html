@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Analitik Penjualan Suku Cadang Sumber Urip</title>
+<title>Analitik Penjualan Suku Cadang & Jasa Sumber Urip</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
 <style>
@@ -53,18 +53,17 @@ h2{font-size:14.5px;font-weight:600;margin:0 0 3px;line-height:1.35}
 .kpis b{display:block;font-size:clamp(16px,1.9vw,23px);font-weight:300;line-height:1.1}.kpis span.l{font-size:10.5px;color:var(--mut)}
 .big{font-size:36px;font-weight:300;line-height:1.1}
 .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
-.hb{display:grid;grid-template-columns:128px 1fr 74px;gap:10px;align-items:center;font-size:12px;padding:4px 0}
+.hb{display:grid;grid-template-columns:138px 1fr 74px;gap:10px;align-items:center;font-size:12px;padding:4px 0}
 .hb .t{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100% / var(--n)))}
 .hb .t i{position:absolute;left:0;top:3px;height:12px;border-radius:0 7px 7px 0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .hb .v{text-align:right;font-variant-numeric:tabular-nums}
-.ax{display:grid;grid-template-columns:128px 1fr 74px;gap:10px;font-size:10.5px;color:var(--mut)}
+.ax{display:grid;grid-template-columns:138px 1fr 74px;gap:10px;font-size:10.5px;color:var(--mut)}
 .ax>div{position:relative;height:16px}.ax>div span{position:absolute;transform:translateX(-50%);top:2px;white-space:nowrap}.ax>div span:first-child{transform:none}
-.axt{text-align:center;font-size:11px;color:var(--mut);margin-top:2px}
 svg text{fill:var(--mut);font-size:10px;font-family:inherit}
-.lgd{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.dn{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center}
+.lgd{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.dn{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}
 .dn svg{width:100%;transform:rotate(-90deg)}.dn circle{fill:none;stroke-width:24;transition:stroke-dasharray 1.1s cubic-bezier(.2,.7,.2,1)}
-.dl{display:grid;gap:4px;font-size:12px}.dl div{display:flex;justify-content:space-between;gap:8px;color:var(--mut)}.dl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.dl{display:grid;gap:4px;font-size:11.5px}.dl div{display:flex;justify-content:space-between;gap:8px;color:var(--mut)}.dl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 .heat{display:grid;grid-template-columns:96px repeat(7,1fr);gap:5px;font-size:11px;color:var(--mut);align-items:center}
 .heat u{text-decoration:none;border-radius:9px;height:36px;display:grid;place-items:center;color:#fff;background:var(--acc)}
 .sts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
@@ -77,11 +76,11 @@ th{font-weight:400;color:var(--mut);text-align:left;font-size:11.5px;padding:6px
 .item .ms{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#2a1405}.item small{display:block;color:var(--mut);font-size:11px}
 .abc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.abc div{border:1px solid var(--line);border-radius:16px;padding:12px;background:rgba(255,255,255,.05)}.abc b{font-size:24px;font-weight:300;display:block}.abc span{font-size:11px;color:var(--mut)}
 .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.flow div{border:1px solid var(--line);border-radius:18px;padding:14px;font-size:12px;color:var(--mut);background:rgba(255,255,255,.05)}.flow .ms{color:var(--acc2);margin-bottom:6px;display:block}.flow b{display:block;color:var(--tx);font-weight:600;font-size:13px}
-.tip{position:fixed;pointer-events:none;background:#1b1210;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;opacity:0;transition:opacity .12s;z-index:9;max-width:230px}
+.tip{position:fixed;pointer-events:none;background:#1b1210;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;opacity:0;transition:opacity .12s;z-index:9;max-width:240px}
 footer{color:var(--mut);font-size:12px;padding:6px 6px 24px}
 @media(max-width:960px){.app{grid-template-columns:1fr;padding:14px 14px 92px}nav{position:fixed;top:auto;left:12px;right:12px;bottom:12px;height:auto;flex-direction:row;justify-content:space-around;padding:8px;z-index:8;border-radius:22px}nav .lg{display:none}
-.c4,.c5,.c6,.c7,.c8,.stack{grid-column:span 12}.hero{grid-template-columns:1fr;padding-bottom:20px}.kpis{position:static;grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(2,1fr)}.sts{grid-template-columns:repeat(2,1fr)}header{flex-direction:column;align-items:flex-start}.hb,.ax{grid-template-columns:96px 1fr 66px}.dn{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}html{scroll-behavior:auto}}
+.c4,.c5,.c6,.c7,.c8,.stack{grid-column:span 12}.hero{grid-template-columns:1fr;padding-bottom:20px}.kpis{position:static;grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(2,1fr)}.sts{grid-template-columns:repeat(2,1fr)}header{flex-direction:column;align-items:flex-start}.hb,.ax{grid-template-columns:104px 1fr 66px}.dn{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*.animation{animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -89,21 +88,21 @@ footer{color:var(--mut);font-size:12px;padding:6px 6px 24px}
 <nav aria-label="Navigasi bagian">
 <span class="lg"><span class="ms">two_wheeler</span></span>
 <a href="#ringkasan" class="on" aria-label="Ringkasan"><span class="ms">dashboard</span></a>
-<a href="#prediksi" aria-label="Prediksi permintaan"><span class="ms">show_chart</span></a>
+<a href="#prediksi" aria-label="Prediksi dan klasifikasi"><span class="ms">show_chart</span></a>
 <a href="#penjualan" aria-label="Penjualan"><span class="ms">bar_chart</span></a>
 <a href="#stok" aria-label="Stok dan restock"><span class="ms">inventory_2</span></a>
 <a href="#produk" aria-label="Produk"><span class="ms">tire_repair</span></a>
 <a href="#alur" aria-label="Alur modul"><span class="ms">account_tree</span></a>
 </nav>
 <main>
-<header><div><h1>Analitik Penjualan Suku Cadang</h1><p>Studi kasus Bengkel Sumber Urip, tiga cabang: Padang Kerta, Jalan Nenas, Paye</p></div>
-<span class="pill"><span class="ms">calendar_month</span>1 Agu – 31 Okt 2026</span></header>
+<header><div><h1>Analitik Penjualan Suku Cadang &amp; Jasa Servis</h1><p>Studi kasus Bengkel Sumber Urip, tiga cabang: Padang Kerta, Jalan Nenas, Paye</p></div>
+<span class="pill"><span class="ms">calendar_month</span>2 Jan – 31 Okt 2026</span></header>
 
 <section class="g" id="ringkasan">
 <div class="c c8 hero">
 <div><span class="eyebrow"><span class="ms" style="font-size:15px">verified</span>Capstone Asah 2026</span>
 <h2>Dari nota bengkel ke <b>keputusan stok</b></h2>
-<p>Membaca omzet, margin, dan pola penjualan suku cadang untuk menentukan barang yang harus dipesan lebih dulu.</p>
+<p>Membaca omzet, margin, jasa servis, dan risiko stok habis untuk menentukan barang yang harus dipesan lebih dulu.</p>
 <a class="btn" href="#penjualan">Lihat temuan<span class="ms" style="font-size:18px">arrow_forward</span></a></div>
 <div class="stage"><span class="glow"></span>
 <svg viewBox="0 0 320 190" role="img" aria-label="Ilustrasi sepeda motor">
@@ -119,61 +118,62 @@ footer{color:var(--mut);font-size:12px;padding:6px 6px 24px}
 <span class="floor"></span>
 <span class="chip-f" style="left:0;top:8px"><span class="ms">oil_barrel</span>Oli</span>
 <span class="chip-f" style="right:0;top:36px;animation-delay:-2s"><span class="ms">tire_repair</span>Ban</span>
-<span class="chip-f" style="right:14px;bottom:30px;animation-delay:-4s"><span class="ms">battery_charging_full</span>Aki</span></div>
+<span class="chip-f" style="right:14px;bottom:30px;animation-delay:-4s"><span class="ms">build</span>Servis</span></div>
 <div class="kpis">
-<div><span class="ms">receipt_long</span><p style="margin:0"><b>2.797</b><span class="l">Transaksi</span></p></div>
-<div><span class="ms">inventory</span><p style="margin:0"><b>14.628</b><span class="l">Unit terjual</span></p></div>
-<div><span class="ms">payments</span><p style="margin:0"><b>Rp 2,39 M</b><span class="l">Omzet bersih</span></p></div>
-<div><span class="ms">percent</span><p style="margin:0"><b>14,96%</b><span class="l">Margin laba kotor</span></p></div></div>
+<div><span class="ms">receipt_long</span><p style="margin:0"><b>8.569</b><span class="l">Transaksi</span></p></div>
+<div><span class="ms">inventory</span><p style="margin:0"><b>38.376</b><span class="l">Unit &amp; layanan</span></p></div>
+<div><span class="ms">payments</span><p style="margin:0"><b>Rp 5,97 M</b><span class="l">Omzet bersih</span></p></div>
+<div><span class="ms">percent</span><p style="margin:0"><b>17,70%</b><span class="l">Margin laba kotor</span></p></div></div>
 </div>
 <div class="stack">
-<div class="c"><h2>Diskon periode ini</h2><div class="big good">9,28%</div><p class="sub" style="margin:2px 0 12px">dari omzet kotor, total Rp 244,7 jt</p>
-<div class="hb" style="grid-template-columns:50px 1fr 62px"><span>Kotor</span><div class="bar"><i style="width:100%"></i></div><span class="v">2,64 M</span></div>
-<div class="hb" style="grid-template-columns:50px 1fr 62px"><span>Bersih</span><div class="bar"><i style="width:90.7%"></i></div><span class="v">2,39 M</span></div></div>
-<div class="c"><h2>Stok kritis</h2><div class="big warn">38</div><p class="sub" style="margin:2px 0 10px">produk di bawah atau sama dengan stok minimum</p><div class="bar" style="display:flex"><i style="width:8%;background:var(--bad)"></i><i style="width:92%"></i></div><p class="sub" style="margin:8px 0 0">3 habis dan 35 menipis, dari 798 produk per cabang</p></div>
+<div class="c"><h2>Diskon periode ini</h2><div class="big good">6,70%</div><p class="sub" style="margin:2px 0 12px">dari omzet kotor, total Rp 428,3 jt</p>
+<div class="hb" style="grid-template-columns:50px 1fr 62px"><span>Kotor</span><div class="bar"><i style="width:100%"></i></div><span class="v">6,40 M</span></div>
+<div class="hb" style="grid-template-columns:50px 1fr 62px"><span>Bersih</span><div class="bar"><i style="width:93.3%"></i></div><span class="v">5,97 M</span></div></div>
+<div class="c"><h2>Stok kritis</h2><div class="big warn">164</div><p class="sub" style="margin:2px 0 10px">kombinasi cabang–produk ≤ stok minimum</p><div class="bar" style="display:flex"><i style="width:13%;background:var(--bad)"></i><i style="width:87%"></i></div><p class="sub" style="margin:8px 0 0">5 habis dan 159 menipis, dari 1.278 baris cabang–produk</p></div>
 </div></section>
 
 <section class="g" id="prediksi">
-<div class="c c8"><h2>Permintaan Mingguan Seluruh Cabang: Aktual (3 Agu–25 Okt) dan Prediksi (26 Okt–22 Nov 2026)</h2><p class="sub">Jumlah unit suku cadang terjual per minggu</p>
-<div class="lgd"><span><i style="background:#ffd166"></i>Aktual</span><span><i style="background:#ff8a2b"></i>Prediksi (rata-rata 4 minggu)</span></div>
+<div class="c c8"><h2>Permintaan Mingguan Seluruh Cabang: Aktual (5 Jan–25 Okt) dan Prediksi (26 Okt–22 Nov 2026)</h2><p class="sub">Jumlah unit suku cadang &amp; jasa terjual per minggu</p>
+<div class="lgd"><span><i style="background:#ffd166"></i>Aktual</span><span><i style="background:#ff8a2b"></i>Prediksi (Rata-rata 4 minggu)</span></div>
 <svg viewBox="0 0 600 270" id="line" style="width:100%"></svg><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
-<p class="note"><b>Prediksi:</b> sekitar 1.160–1.185 unit per minggu. Padang Kerta menyumbang 2.468 dari 4.681 unit prediksi, Paye 1.406, Jalan Nenas 807.</p></div>
-<div class="c c4"><h2>Kesalahan Prediksi per Model Permintaan Mingguan</h2><p class="sub">Makin kecil makin baik</p><div id="models"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
-<p class="note">Model paling sederhana menang karena riwayat data baru 12 minggu.</p></div>
+<p class="note"><b>Prediksi:</b> Prediksi 4 minggu ke depan: sekitar 1.250–1.274 unit/minggu (total 5.042 unit: Padang Kerta 2.666, Paye 1.497, Jalan Nenas 879).</p></div>
+<div class="c c4"><h2>Kesalahan Prediksi per Model Permintaan</h2><p class="sub">Metrik WAPE (%), makin kecil makin baik</p><div id="models"></div><p class="src">Model terbaik: Rata-rata 4 minggu</p>
+<p class="note"><b>Klasifikasi Risiko Stok (3 Kelas):</b> Gradient Boosting (Feature Engineering) mencapai <b>Macro-F1 71,2%</b> &amp; <b>Akurasi 75,2%</b> pada unseen test data.</p>
+<div id="clf_models" style="margin-top:10px"></div></div>
 </section>
 
 <section class="g" id="penjualan">
-<div class="c c7"><h2>Omzet Bersih per Kategori Suku Cadang (1 Agu–31 Okt 2026)</h2><p class="sub">Dari tiga cabang</p><div id="cat"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
-<p class="note"><b>Oli</b> menyumbang 30,2% omzet bersih, kategori terbesar, disusul ban mobil 20,0%.</p></div>
-<div class="c c5"><h2>Porsi Omzet Bersih per Kategori (1 Agu–31 Okt 2026)</h2><p class="sub">Persentase dari omzet bersih Rp 2,39 M</p><div class="dn"><svg viewBox="0 0 200 200" id="donut" role="img" aria-label="Porsi omzet per kategori"></svg><div class="dl" id="leg"></div></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p></div>
+<div class="c c7"><h2>Omzet Bersih per Kategori (2 Jan – 31 Okt 2026)</h2><p class="sub">Dari tiga cabang (9 kategori termasuk Jasa servis)</p><div id="cat"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
+<p class="note"><b>Oli</b> menyumbang 33,9% omzet bersih, disusul Ban mobil 18,7%.</p></div>
+<div class="c c5"><h2>Porsi Omzet Bersih per Kategori (2 Jan – 31 Okt 2026)</h2><p class="sub">Persentase dari omzet bersih Rp 5,97 M</p><div class="dn"><svg viewBox="0 0 200 200" id="donut" role="img" aria-label="Porsi omzet per kategori"></svg><div class="dl" id="leg"></div></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p></div>
 </section>
 
 <section class="g">
-<div class="c c7"><h2>Margin Laba Kotor per Kategori Suku Cadang (1 Agu–31 Okt 2026)</h2><p class="sub">Laba kotor dibagi omzet bersih kategori</p><div id="mar"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
-<p class="note"><b>Oli</b> bermargin terendah, 11,36%. <b>Aksesori kendaraan</b> tertinggi, 34,33%, tetapi hanya 3,5% omzet.</p></div>
-<div class="c c5" id="pelanggan"><h2>Margin Laba Kotor per Jenis Pelanggan (1 Agu–31 Okt 2026)</h2><p class="sub">Setelah diskon dan fee rekanan</p><div id="cust"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
-<p class="note"><b>Rekanan</b> menyumbang 48,5% omzet dengan margin 9,46% setelah fee Rp 41,1 jt.</p></div>
+<div class="c c7"><h2>Margin Laba Kotor per Kategori (2 Jan – 31 Okt 2026)</h2><p class="sub">Laba kotor dibagi omzet bersih kategori</p><div id="mar"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
+<p class="note"><b>Ban mobil</b> bermargin terendah (13,38%). <b>Jasa servis</b> tertinggi (88,38%), dengan porsi omzet 1,0%.</p></div>
+<div class="c c5" id="pelanggan"><h2>Margin Laba Kotor per Jenis Pelanggan (2 Jan – 31 Okt 2026)</h2><p class="sub">Setelah diskon dan fee rekanan</p><div id="cust"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
+<p class="note"><b>Rekanan</b> menyumbang 31,2% omzet dengan margin 9,43% setelah fee Rp 65,8 jt.</p></div>
 </section>
 
 <section class="g">
-<div class="c c5"><h2>Omzet Bersih Bulanan per Cabang (Agu–Okt 2026)</h2><p class="sub">Per cabang dan bulan</p><div class="lgd"><span><i style="background:#ff8a2b"></i>Agustus</span><span><i style="background:#ffd166"></i>September</span><span><i style="background:#3fd0c0"></i>Oktober</span></div><svg viewBox="0 0 400 250" id="br" style="width:100%"></svg><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p></div>
-<div class="c c7"><h2>Rata-rata Transaksi per Hari menurut Cabang (1 Agu–31 Okt 2026)</h2><p class="sub">Jumlah transaksi per hari, makin terang makin ramai</p><div class="heat" id="heat"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
-<p class="note">Jumat dan Sabtu paling ramai di semua cabang, Minggu paling sepi. Jadwalkan pengiriman barang sebelum Jumat.</p></div>
+<div class="c c6"><h2>Omzet Bersih Bulanan per Cabang (Jan–Okt 2026)</h2><p class="sub">Per cabang dan bulan (juta Rupiah)</p><div class="lgd" id="br_lgd"></div><svg viewBox="0 0 580 250" id="br" style="width:100%"></svg><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p></div>
+<div class="c c6"><h2>Rata-rata Transaksi per Hari menurut Cabang (2 Jan – 31 Okt 2026)</h2><p class="sub">Jumlah transaksi per hari, makin terang makin ramai</p><div class="heat" id="heat"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p>
+<p class="note">Jumat dan Sabtu paling ramai di semua cabang, Minggu paling sepi. Jadwalkan restock sebelum Jumat.</p></div>
 </section>
 
-<section class="g" id="stok"><div class="c c12"><h2>Rekomendasi Restock per Produk dan Cabang</h2><p class="sub">Titik pesan dihitung dari rata-rata permintaan 28 hari dan waktu tunggu pemasok 3 hari</p>
-<div class="sts"><div><b class="bad">3</b><span>Habis</span></div><div><b class="warn">52</b><span>Restock segera</span></div><div><b style="color:var(--acc2)">196</b><span>Waspada</span></div><div><b class="good">547</b><span>Aman</span></div></div>
-<div class="tw"><table><thead><tr><th>Produk</th><th>Stok (unit)</th><th>Cakupan (hari)</th><th>Saran pesan (unit)</th><th>Status</th></tr></thead><tbody id="rs"></tbody></table></div></div></section>
+<section class="g" id="stok"><div class="c c12"><h2>Rekomendasi Restock &amp; Risiko Stok per Produk dan Cabang</h2><p class="sub">Titik pesan dihitung dari rata-rata permintaan 28 hari dan waktu tunggu pemasok 3 hari · Klasifikasi 3 kelas: Kritis (184), Waspada (357), Aman (737)</p>
+<div class="sts"><div><b class="bad">5</b><span>Habis</span></div><div><b class="warn">179</b><span>Restock segera</span></div><div><b style="color:var(--acc2)">357</b><span>Waspada</span></div><div><b class="good">737</b><span>Aman</span></div></div>
+<div class="tw"><table><thead><tr><th>Produk</th><th>Stok (unit)</th><th>Cakupan (hari)</th><th>Saran pesan (unit)</th><th>Status ROP</th><th>Prediksi Periode Depan</th></tr></thead><tbody id="rs"></tbody></table></div></div></section>
 
 <section class="g" id="produk">
-<div class="c c7"><h2>Lima Produk dengan Omzet Bersih Terbesar (1 Agu–31 Okt 2026)</h2><p class="sub">Dari 390 produk</p><div id="top"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p></div>
+<div class="c c7"><h2>Lima Produk dengan Omzet Bersih Terbesar (2 Jan – 31 Okt 2026)</h2><p class="sub">Dari 446 produk &amp; jasa servis</p><div id="top"></div><p class="src">Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026</p></div>
 <div class="c c5"><h2>Kelas ABC dan Pergerakan Produk</h2><p class="sub">Berdasarkan kontribusi omzet bersih</p>
-<div class="abc"><div><b>88</b><span>Kelas A, 79,9% omzet</span></div><div><b>118</b><span>Kelas B, 15,1%</span></div><div><b>184</b><span>Kelas C, 5,0%</span></div></div><div id="mv"></div>
-<p class="note">Seperlima produk (kelas A) menghasilkan hampir 80% omzet, jadi stoknya harus dijaga paling ketat.</p></div>
+<div class="abc"><div><b>100</b><span>Kelas A, 79,8% omzet</span></div><div><b>142</b><span>Kelas B, 15,1%</span></div><div><b>204</b><span>Kelas C, 5,0%</span></div></div><div id="mv"></div>
+<p class="note">Produk kelas A menghasilkan ~80% omzet, sehingga stoknya wajib dijaga paling ketat.</p></div>
 </section>
 
 <section class="g" id="alur"><div class="c c12"><h2>Alur Modul Analisis</h2><p class="sub">Lima notebook berurutan, hasilnya diserahkan ke tim lain</p>
-<div class="flow"><div><span class="ms">cloud_download</span><b>Gathering dan assessing</b>6 tabel mentah, 33 masalah data dicatat</div><div><span class="ms">cleaning_services</span><b>Cleaning</b>28 penanganan, lolos 27 pemeriksaan</div><div><span class="ms">query_stats</span><b>Analisis eksploratif</b>Omzet, margin, diskon, pola hari</div><div><span class="ms">trending_up</span><b>Prediksi dan restock</b>4 model dibandingkan</div><div><span class="ms">handshake</span><b>Serah terima</b>Dataset untuk tim Full-Stack dan AI</div></div></div></section>
+<div class="flow"><div><span class="ms">cloud_download</span><b>Gathering dan assessing</b>6 tabel mentah, 33 masalah data dicatat</div><div><span class="ms">cleaning_services</span><b>Cleaning</b>28 penanganan, lolos 27 pemeriksaan</div><div><span class="ms">query_stats</span><b>Analisis eksploratif</b>Omzet, margin, diskon, jasa servis, pola hari</div><div><span class="ms">trending_up</span><b>Prediksi &amp; Klasifikasi</b>4 model permintaan + 3 classifier risiko stok</div><div><span class="ms">handshake</span><b>Serah terima</b>Dataset untuk tim Full-Stack dan Gen AI</div></div></div></section>
 <footer>Analisis penjualan Kios Sumber Urip, Capstone Asah 2026 tim A26-CS188.</footer>
 </main></div>
 <div class="tip" id="tip"></div>
@@ -181,48 +181,52 @@ footer{color:var(--mut);font-size:12px;padding:6px 6px 24px}
 (function(){
 var $=function(s){return document.querySelector(s)},N=function(n,d){return n.toLocaleString("id-ID",{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d==null?0:d})};
 var BL=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-/* bar horizontal: sumbu mulai 0, tick seragam */
-function hbar(el,rows,max,step,tf,vf,w){var n=max/step,h='<div style="--n:'+n+'">';rows.forEach(function(r){h+='<div class="hb"'+(w?' style="grid-template-columns:'+w+'"':'')+'><span>'+r[0]+'</span><div class="t" data-t="'+r[0]+': '+vf(r[1])+'" style="--n:'+n+'"><i style="width:'+r[1]/max*100+'%"></i></div><span class="v">'+vf(r[1])+'</span></div>'});
+function hbar(el,rows,max,step,tf,vf,w){var n=max/step,h='<div style="--n:'+n+'">';rows.forEach(function(r){h+='<div class="hb"'+(w?' style="grid-template-columns:'+w+'"':'')+'><span>'+r[0]+'</span><div class="t" data-t="'+r[0]+': '+vf(r[1])+'" style="--n:'+n+'"><i style="width:'+Math.min(100,r[1]/max*100)+'%"></i></div><span class="v">'+vf(r[1])+'</span></div>'});
 h+='<div class="ax"'+(w?' style="grid-template-columns:'+w+'"':'')+'><span></span><div>';for(var i=0;i<=n;i++)h+='<span style="left:'+i*step/max*100+'%">'+tf(i*step)+'</span>';h+='</div><span></span></div></div>';$(el).innerHTML=h}
 var jt=function(v){return N(v,0)+" Jt"},pc=function(v){return N(v,0)+"%"};
-var CAT=[["Oli",722.2,30.2,11.36],["Ban mobil",477.6,20,13.28],["Ban motor",287.2,12,14.37],["Spare part motor",267.8,11.2,24.92],["Spare part mobil",251.8,10.5,24.39],["Aki",241.4,10.1,15.8],["Aksesori kendaraan",83.9,3.5,34.33],["Perlengkapan lainnya",60,2.5,28.41]];
-hbar("#cat",CAT.map(function(c){return[c[0],c[1]]}),800,200,jt,function(v){return N(v,1)+" Jt"});
-hbar("#mar",CAT.slice().sort(function(a,b){return b[3]-a[3]}).map(function(c){return[c[0],c[3]]}),40,10,pc,function(v){return N(v,2)+"%"});
-hbar("#cust",[["Umum",21.56],["Pemerintah",15.55],["Keluarga",13.86],["Rekanan",9.46]],25,5,pc,function(v){return N(v,2)+"%"},"84px 1fr 56px");
-$("#models").innerHTML="";hbar("#models",[["Rata-rata 4 minggu",25.14],["Linear Regression",29.55],["Random Forest",31.32],["Naive",38.24]],40,10,pc,function(v){return N(v,2)+"%"},"118px 1fr 52px");
+var CAT=[["Oli", 2022.9, 33.9, 14.41], ["Ban mobil", 1117.5, 18.7, 13.38], ["Ban motor", 675.4, 11.3, 15.32], ["Aki", 645.8, 10.8, 15.68], ["Spare part motor", 588.2, 9.9, 28.61], ["Spare part mobil", 536.9, 9.0, 27.98], ["Aksesori kendaraan", 189.8, 3.2, 34.53], ["Perlengkapan otomotif lainnya", 128.5, 2.2, 29.16], ["Jasa servis", 62.2, 1.0, 88.38]];
+hbar("#cat",CAT.map(function(c){return[c[0],c[1]]}),2200,550,jt,function(v){return N(v,1)+" Jt"});
+hbar("#mar",CAT.slice().sort(function(a,b){return b[3]-a[3]}).map(function(c){return[c[0],c[3]]}),90,22,pc,function(v){return N(v,2)+"%"});
+hbar("#cust",[["Umum", 22.48], ["Pemerintah", 15.78], ["Keluarga", 13.38], ["Rekanan", 9.43]],30,10,pc,function(v){return N(v,2)+"%"},"88px 1fr 56px");
+hbar("#models",[["Rata-rata 4 minggu", 24.27], ["Linear Regression (lag + seri)", 24.74], ["Random Forest (lag + seri)", 28.57], ["Naive (minggu lalu)", 36.87]],40,10,pc,function(v){return N(v,2)+"%"},"128px 1fr 54px");
+hbar("#clf_models",[["Gradient Boosting (FE)", 71.2, 75.2], ["Random Forest (FE)", 70.3, 73.0], ["Logistic Regression (FE)", 54.4, 60.9]],100,25,pc,function(v){return N(v,1)+"%"},"128px 1fr 48px");
 /* donut */
-var COL=["#ff8a2b","#ffa94d","#ffc978","#ffd166","#b7e36a","#3fd0c0","#7aa7ff","#b79ad6"],r=78,C=2*Math.PI*r,off=0,sg="",lg="";
-CAT.forEach(function(c,i){var l=C*c[2]/100;sg+='<circle cx="100" cy="100" r="'+r+'" stroke="'+COL[i]+'" stroke-dasharray="0 '+C+'" stroke-dashoffset="'+(-off)+'" data-l="'+l+'" data-c="'+C+'" data-t="'+c[0]+': '+N(c[2],1)+'% dari omzet"></circle>';off+=l;lg+='<div><span><i style="background:'+COL[i]+'"></i>'+c[0]+'</span><b style="color:var(--tx);font-weight:600">'+N(c[2],1)+'%</b></div>'});
+var COL=["#ff8a2b","#ffa94d","#ffc978","#ffd166","#b7e36a","#3fd0c0","#7aa7ff","#b79ad6","#f472b6"],r=78,C=2*Math.PI*r,off=0,sg="",lg="";
+CAT.forEach(function(c,i){var l=C*c[2]/100;sg+='<circle cx="100" cy="100" r="'+r+'" stroke="'+COL[i%COL.length]+'" stroke-dasharray="0 '+C+'" stroke-dashoffset="'+(-off)+'" data-l="'+l+'" data-c="'+C+'" data-t="'+c[0]+': '+N(c[2],1)+'% dari omzet"></circle>';off+=l;lg+='<div><span><i style="background:'+COL[i%COL.length]+'"></i>'+c[0]+'</span><b style="color:var(--tx);font-weight:600">'+N(c[2],1)+'%</b></div>'});
 $("#donut").innerHTML=sg;$("#leg").innerHTML=lg;
-requestAnimationFrame(function(){requestAnimationFrame(function(){document.querySelectorAll("#donut circle").forEach(function(e){e.setAttribute("stroke-dasharray",(e.dataset.l-2)+" "+e.dataset.c)})})});
-/* garis: Y 800-1400 tick 100 */
-var A=[1049,1002,1149,1086,1095,1063,899,1176,1291,1159,1074,1216],F=[1185,1158,1158,1179],W=600,H=270,L=62,R=14,T=12,B=50,mn=800,mx=1400;
-var X=function(i){return L+i*(W-L-R)/15},Y=function(v){return T+(mx-v)/(mx-mn)*(H-T-B)};
+requestAnimationFrame(function(){requestAnimationFrame(function(){document.querySelectorAll("#donut circle").forEach(function(e){e.setAttribute("stroke-dasharray",Math.max(0,e.dataset.l-2)+" "+e.dataset.c)})})});
+/* garis */
+var A=[699, 773, 715, 722, 409, 583, 785, 738, 773, 815, 521, 895, 785, 669, 682, 816, 608, 873, 924, 800, 935, 709, 887, 687, 564, 761, 707, 870, 848, 999, 1150, 1086, 1244, 1144, 1186, 1156, 1018, 1267, 1373, 1249, 1177, 1298],F=[1274, 1250, 1250, 1268],W=600,H=270,L=62,R=14,T=12,B=50,mn=300,mx=1500,totN=A.length+F.length;
+var X=function(i){return L+i*(W-L-R)/Math.max(1,totN-1)},Y=function(v){return T+(mx-v)/Math.max(1,mx-mn)*(H-T-B)};
 function sm(p){var s="M"+p[0][0]+","+p[0][1];for(var i=0;i<p.length-1;i++){var a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;s+="C"+(b[0]+(c[0]-a[0])/6)+","+(b[1]+(c[1]-a[1])/6)+" "+(c[0]-(e[0]-b[0])/6)+","+(c[1]-(e[1]-b[1])/6)+" "+c[0]+","+c[1]}return s}
-var pa=A.map(function(v,i){return[X(i),Y(v)]}),pf=[pa[11]].concat(F.map(function(v,i){return[X(12+i),Y(v)]})),g="";
-for(var v=mn;v<=mx;v+=100)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(255,255,255,.12)"/><text x="'+(L-7)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+N(v)+'</text>';
+var pa=A.map(function(v,i){return[X(i),Y(v)]}),pf=[pa[pa.length-1]].concat(F.map(function(v,i){return[X(A.length+i),Y(v)]})),g="";
+for(var v=mn;v<=mx;v+=200)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(255,255,255,.12)"/><text x="'+(L-7)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+N(v)+'</text>';
 g+='<path d="'+sm(pa)+'" fill="none" stroke="#ffd166" stroke-width="2.4"/><path d="'+sm(pf)+'" fill="none" stroke="#ff8a2b" stroke-width="2.4" stroke-dasharray="6 5"/>';
-var D0=new Date(2026,7,3);A.concat(F).forEach(function(v,i){var d=new Date(D0.getTime()+i*6048e5),lb=d.getDate()+" "+BL[d.getMonth()],f=i>11;g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4.5" fill="'+(f?"#ff8a2b":"#ffd166")+'" stroke="#120d0b" stroke-width="2" data-t="Minggu '+lb+': '+N(v)+' unit'+(f?" (prediksi)":"")+'"/><text x="'+X(i)+'" y="'+(H-B+16)+'" text-anchor="middle" style="font-size:8.5px">'+lb+'</text>'});
+var D0=new Date(2026,0,5),stepTick=totN>32?4:(totN>18?2:1);
+A.concat(F).forEach(function(v,i){var d=new Date(D0.getTime()+i*6048e5),lb=d.getDate()+" "+BL[d.getMonth()],f=i>=A.length;g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+(f?"#ff8a2b":"#ffd166")+'" stroke="#120d0b" stroke-width="1.8" data-t="Minggu '+lb+': '+N(v)+' unit'+(f?" (prediksi)":"")+'"/>';if(i%stepTick===0||i===totN-1)g+='<text x="'+X(i)+'" y="'+(H-B+16)+'" text-anchor="middle" style="font-size:8px">'+lb+'</text>'});
 g+='<text x="'+(L+(W-L-R)/2)+'" y="'+(H-6)+'" text-anchor="middle">Awal minggu (tanggal, 2026)</text><text transform="translate(12 '+(T+(H-T-B)/2)+') rotate(-90)" text-anchor="middle">Permintaan (unit per minggu)</text>';
 $("#line").innerHTML=g;
-/* kolom berkelompok: Y 0-500 tick 100 */
-var BR=[["Padang Kerta",[384,310,419]],["Jalan Nenas",[178,120,183]],["Paye",[237,253,309]]],bc=["#ff8a2b","#ffd166","#3fd0c0"],bh="",bw=400,bH=250,bl=62,bt=10,bb=46,gh=bH-bt-bb,Yb=function(v){return bt+(500-v)/500*gh};
+/* kolom berkelompok per cabang dan bulan */
+var MON=["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober"],BR=[["Padang Kerta", [193, 192, 249, 229, 278, 187, 256, 409, 338, 455]], ["Jalan Nenas", [118, 98, 93, 101, 117, 108, 94, 194, 134, 197]], ["Paye", [155, 99, 170, 134, 175, 155, 182, 255, 275, 325]]],bc=["#7aa7ff","#9b87f5","#b79ad6","#3fd0c0","#67d6a8","#b7e36a","#ffd166","#ffb347","#ff8a2b","#ff6b6b"],bh="",bw=580,bH=250,bl=56,bt=10,bb=46,gh=bH-bt-bb,Yb=function(v){return bt+(500-v)/500*gh};
+$("#br_lgd").innerHTML=MON.map(function(m,i){return'<span><i style="background:'+bc[i%bc.length]+'"></i>'+m+'</span>'}).join("");
 for(var t=0;t<=500;t+=100)bh+='<line x1="'+bl+'" x2="'+(bw-8)+'" y1="'+Yb(t)+'" y2="'+Yb(t)+'" stroke="rgba(255,255,255,.12)"/><text x="'+(bl-7)+'" y="'+(Yb(t)+3)+'" text-anchor="end">'+(t?t+" Jt":"0")+'</text>';
-BR.forEach(function(b,gi){var gx=bl+16+gi*108;b[1].forEach(function(v,i){bh+='<rect x="'+(gx+i*28)+'" y="'+Yb(v)+'" width="24" height="'+(bt+gh-Yb(v))+'" rx="5" fill="'+bc[i]+'" data-t="'+b[0]+', '+["Agustus","September","Oktober"][i]+': Rp '+v+' jt"/>'});bh+='<text x="'+(gx+42)+'" y="'+(bH-bb+16)+'" text-anchor="middle">'+b[0]+'</text>'});
+var gw=(bw-bl-18)/BR.length,gap=MON.length>6?2:3,barW=Math.min(18,Math.max(6,Math.floor((gw-14)/Math.max(1,MON.length))-gap));
+BR.forEach(function(b,gi){var gx=bl+10+gi*gw;b[1].forEach(function(v,i){bh+='<rect x="'+(gx+i*(barW+gap))+'" y="'+Yb(v)+'" width="'+barW+'" height="'+(bt+gh-Yb(v))+'" rx="3" fill="'+bc[i%bc.length]+'" data-t="'+b[0]+', '+MON[i]+': Rp '+v+' jt"/>'});bh+='<text x="'+(gx+(MON.length*(barW+gap))/2-1)+'" y="'+(bH-bb+16)+'" text-anchor="middle">'+b[0]+'</text>'});
 bh+='<text x="'+(bl+(bw-bl)/2)+'" y="'+(bH-6)+'" text-anchor="middle">Cabang</text><text transform="translate(12 '+(bt+gh/2)+') rotate(-90)" text-anchor="middle">Omzet bersih (Rp)</text>';
 $("#br").innerHTML=bh;
 /* heat */
-var HR=[["Padang Kerta",[14.2,14.8,13.7,14.5,17.5,18.1,8.2]],["Jalan Nenas",[5.8,6.3,6.4,6.8,7.2,8.2,3.5]],["Paye",[9.9,9,9.5,11.2,10.5,12.5,4.5]]];
+var HR=[["Padang Kerta", [13.0, 13.9, 12.3, 14.2, 15.8, 17.2, 7.7]], ["Jalan Nenas", [5.7, 6.3, 6.0, 6.0, 7.2, 7.8, 3.3]], ["Paye", [9.3, 8.9, 9.4, 9.6, 10.6, 11.7, 4.5]]];
 var h="<span></span>"+["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(function(x){return"<span style='text-align:center'>"+x+"</span>"}).join("");
-HR.forEach(function(r){var m=Math.max.apply(null,r[1]);h+="<span>"+r[0]+"</span>"+r[1].map(function(v){return'<u style="opacity:'+(.2+.8*v/m)+'" data-t="'+r[0]+': '+N(v,1)+' transaksi per hari">'+N(v,1)+'</u>'}).join("")});$("#heat").innerHTML=h;
+HR.forEach(function(r){var m=Math.max.apply(null,r[1]);h+="<span>"+r[0]+"</span>"+r[1].map(function(v){return'<u style="opacity:'+(.2+.8*v/Math.max(1,m))+'" data-t="'+r[0]+': '+N(v,1)+' transaksi per hari">'+N(v,1)+'</u>'}).join("")});$("#heat").innerHTML=h;
 /* restock, top, movement */
 var ST={H:["Habis","bad"],S:["Segera","warn"]};
-$("#rs").innerHTML=[["GT Radial 175/65R14","Ban mobil, Jalan Nenas",0,"0",4,"H"],["Busi Motor Aftermarket","Spare part motor, Jalan Nenas",0,"0",10,"H"],["Kampas Kopling Set Mobil Aftermarket","Spare part mobil, Padang Kerta",0,"0",4,"H"],["Kampas Rem Belakang Motor Yamaha","Spare part motor, Jalan Nenas",2,"2,8",13,"S"],["Karet Footstep Motor Honda","Spare part motor, Jalan Nenas",2,"4,7",8,"S"],["Pertamina Fastron Diesel 6 L","Oli, Jalan Nenas",12,"8,2",18,"S"]].map(function(p){var s=ST[p[5]];return"<tr><td>"+p[0]+"<small>"+p[1]+"</small></td><td>"+p[2]+"</td><td>"+p[3]+"</td><td>"+p[4]+"</td><td><span class='chip "+s[1]+"'>"+s[0]+"</span></td></tr>"}).join("");
-var IC={"Oli":"oil_barrel","Spare part mobil":"directions_car","Spare part motor":"two_wheeler"};
-$("#top").innerHTML=[["Shell Helix Diesel 6 L","Oli",267,113.6],["Pertamina Fastron Diesel 6 L","Oli",251,79.5],["Pertamina Fastron Full Sintetis 4 L","Oli",150,66.7],["Shockbreaker Depan Mobil Bosch","Spare part mobil",79,56],["Shock Belakang Motor Honda Genuine Parts","Spare part motor",177,51.1]].map(function(p){return'<div class="item"><span class="ms">'+IC[p[1]]+'</span><div>'+p[0]+'<small>'+p[1]+' · '+p[2]+' unit · kelas A</small></div><b style="font-weight:600">Rp '+N(p[3],1)+' jt</b></div>'}).join("");
-hbar("#mv",[["Fast-moving",96],["Medium",154],["Slow-moving",140]],200,50,function(v){return N(v)},function(v){return N(v)+" produk"},"92px 1fr 70px");
+var RC={"Kritis":"bad","Waspada":"warn","Aman":"good"};
+$("#rs").innerHTML=[["GT Radial 175/65R14", "Ban mobil, Jalan Nenas", 0, "0", 4, "H", "Aman"], ["Busi Motor Aftermarket", "Spare part motor, Jalan Nenas", 0, "0", 10, "H", "Kritis"], ["Hankook Kinergy Eco2 175/70R13", "Ban mobil, Jalan Nenas", 0, "0", 4, "H", "Kritis"], ["Kampas Kopling Set Mobil Aftermarket", "Spare part mobil, Padang Kerta", 0, "0", 4, "H", "Aman"], ["GT Radial Super 88N 550-13", "Ban mobil, Padang Kerta", 0, "0", 5, "H", "Kritis"], ["Kampas Rem Belakang Motor Yamaha Genuine Parts", "Spare part motor, Jalan Nenas", 2, "2,8", 13, "S", "Waspada"]].map(function(p){var s=ST[p[5]],rc=RC[p[6]]||"";return"<tr><td>"+p[0]+"<small>"+p[1]+"</small></td><td>"+p[2]+"</td><td>"+p[3]+"</td><td>"+p[4]+"</td><td><span class='chip "+s[1]+"'>"+s[0]+"</span></td><td><span class='chip "+rc+"'>"+p[6]+"</span></td></tr>"}).join("");
+var IC={"Oli":"oil_barrel","Spare part mobil":"directions_car","Spare part motor":"two_wheeler","Ban mobil":"tire_repair","Ban motor":"tire_repair","Aki":"battery_charging_full","Jasa servis":"build"};
+$("#top").innerHTML=[["Shell Helix Diesel 6 L", "Oli", 715, 315.1, "A"], ["Pertamina Fastron Diesel 6 L", "Oli", 589, 191.7, "A"], ["Pertamina Fastron Full Sintetis 4 L", "Oli", 376, 173.3, "A"], ["TOP 1 Semi Sintetis 4 L", "Oli", 420, 128.1, "A"], ["Castrol Magnatec Diesel 6 L", "Oli", 270, 125.5, "A"]].map(function(p){var ic=IC[p[1]]||"category";return'<div class="item"><span class="ms">'+ic+'</span><div>'+p[0]+'<small>'+p[1]+' · '+N(p[2])+' unit · kelas '+p[4]+'</small></div><b style="font-weight:600">Rp '+N(p[3],1)+' jt</b></div>'}).join("");
+hbar("#mv",[["Fast-moving", 121], ["Medium", 209], ["Slow-moving", 116]],250,50,function(v){return N(v)},function(v){return N(v)+" produk"},"92px 1fr 70px");
 /* tooltip + nav */
-var tp=$("#tip");document.addEventListener("mousemove",function(e){var t=e.target.closest&&e.target.closest("[data-t]");if(t){tp.textContent=t.getAttribute("data-t");tp.style.left=Math.min(e.clientX+14,innerWidth-240)+"px";tp.style.top=(e.clientY+14)+"px";tp.style.opacity=1}else tp.style.opacity=0});
+var tp=$("#tip");document.addEventListener("mousemove",function(e){var t=e.target.closest&&e.target.closest("[data-t]");if(t){tp.textContent=t.getAttribute("data-t");tp.style.left=Math.min(e.clientX+14,innerWidth-250)+"px";tp.style.top=(e.clientY+14)+"px";tp.style.opacity=1}else tp.style.opacity=0});
 var nv=document.querySelectorAll("nav a");if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)nv.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")=="#"+e.target.id)})})},{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll("section[id]").forEach(function(s){io.observe(s)})}
 })();
 </script>

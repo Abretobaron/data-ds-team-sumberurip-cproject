@@ -4,16 +4,16 @@
 ## Isi paket (`for_genai/`)
 | File | Kegunaan |
 |---|---|
-| `intent_dataset.csv` | 2519 kalimat berlabel 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) + entitas + kolom `split` (train/val/test) |
+| `intent_dataset.csv` | 2878 kalimat berlabel 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) + entitas + kolom `split` (train/val/test) |
 | `intent_labels.csv` | definisi tiap intent |
-| `product_alias_dictionary.csv` | 1577 alias nama produk → `product_id` (normalisasi entitas) |
+| `product_alias_dictionary.csv` | 1892 alias nama produk → `product_id` (normalisasi entitas) |
 | `branch_aliases.csv`, `customer_type_aliases.csv` | alias cabang dan jenis pelanggan (sebagian alias adalah dugaan, perlu konfirmasi) |
-| `knowledge_base_products.csv` | 390 dokumen produk untuk RAG (tanpa stok dan harga modal) |
+| `knowledge_base_products.csv` | 446 dokumen produk untuk RAG (tanpa stok dan harga modal) |
 | `discount_rules_by_customer_type.csv`, `discount_limit_by_category.csv` | aturan diskon untuk menjawab pertanyaan diskon |
 | `inventory_current_for_answers.csv` | stok terkini (contoh; jawaban stok sebaiknya via API backend) |
 
 ## Catatan pemakaian
-0. Jumlah contoh per intent tidak sama persis (`intent_labels.csv`); kelas `lainnya` lebih sedikit. Periksa keseimbangan kelas dan tangani bila perlu (mis. bobot kelas / augmentasi) lalu catat di README.
+0. Jumlah contoh antar 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) sudah dibuat lebih seimbang (termasuk pengayaan `domain = out_of_domain` untuk uji *guardrails*). Tetap periksa keseimbangan kelas pada `split = train` dan sinkronkan nama 4 intent final dengan dokumen Project Plan bila diperlukan.
 1. **Gunakan kolom `split` apa adanya.** Test berisi template yang tidak pernah muncul di train/val (uji generalisasi). Jangan mengacak ulang sebelum evaluasi.
 2. Model intent harus **dilatih sendiri** (aturan Main Quest: bukan hanya memanggil API LLM / model siap pakai). Dataset ini hanya bahan latihan awal; sangat disarankan memperkaya dengan kalimat buatan tim agar tidak terlalu "bertemplate".
 3. Intent `lainnya` mencakup pertanyaan di luar konteks (`domain = out_of_domain`) → dasar uji penolakan sopan chatbot.

@@ -1,14 +1,14 @@
 customer_id,customer_type,customer_name,preferred_branch_id,partner_fee_pct,data_source
 CUS-0000,umum,"Pelanggan Umum (ANONIM, sintetis)",,0.0,synthetic
 CUS-0001,rekanan,Bengkel Rekanan 01 (sintetis),BR03,0.0,synthetic
-CUS-0002,rekanan,Bengkel Reaknan 02 (sintetis),BR02,0.05,synthetic
+CUS-0002,rekanan,Bengkel Rekanan 02 (sintetis),BR02,0.05,synthetic
 CUS-0003,rekanan,Bengkel Rekanan 03 (sintetis),BR02,0.05,synthetic
 CUS-0004,rekanan,Bengkel Rekanan 40 (sintetis),BR01,0.05,synthetic
 CUS-0005,rekanan,Bengkel Rekanan 05 (sintetis),BR01,0.0,synthetic
 CUS-0006,rekanan,Bengkel Rekanan 06 (sintetis),BR03,0.05,synthetic
-CUS-0007,rekanan,Bengkel Reaknan 07 (sintetis),BR03,0.05,synthetic
+CUS-0007,rekanan,Bengkel Rekanan 07 (sintetis),BR03,0.05,synthetic
 CUS-0008,rekanan,Bengkel Rekanan 08 (sintetis),BR01,0.05,synthetic
-CUS-0009,rekanan,Bengkel Reaknan 09 (sintetis),BR02,0.05,synthetic
+CUS-0009,rekanan,Bengkel Rekanan 09 (sintetis),BR02,0.05,synthetic
 CUS-0010,rekanan,Bengkel Rekanan 10 (sintetis),BR01,0.05,synthetic
 CUS-0011,rekanan,Bengkel Rekanan 11 (sintetis),BR02,0.05,synthetic
 CUS-0012,rekanan,Bengkel Rekanan 12 (sintetis),BR01,0.0,synthetic

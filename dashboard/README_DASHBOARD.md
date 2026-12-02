@@ -8,7 +8,7 @@ streamlit run app.py
 ```
 
 ## Fitur
-- **Sumber data:** data bawaan (hasil pipeline) atau **unggah CSV** (transactions.csv + transaction_details.csv, skema sama dengan `data/clean`; divalidasi dan pesan kesalahan ditampilkan bila format salah).
+- **Sumber data:** data bawaan (hasil pipeline), **unggah CSV** (transactions.csv + transaction_details.csv, skema sama dengan `data/clean`; divalidasi dan pesan kesalahan ditampilkan bila format salah), atau **Live Database (PostgreSQL)** dengan mengatur `DATABASE_URL` di Streamlit Secrets (`.streamlit/secrets.toml`) atau *environment variable*.
 - **Filter:** rentang tanggal, cabang, kategori, jenis pelanggan.
 - **Tab:** Ringkasan (KPI, omzet mingguan, pola hari) · Produk & Kategori (omzet, produk teratas, fast/slow-moving) · Diskon & Margin (diskon efektif, margin, pelanggaran batas diskon) ·
   Stok & Restock (daftar rekomendasi + unduh CSV) · Prediksi (aktual vs prediksi + perbandingan model) · Tentang Data (assessing report, cleaning log, keterbatasan).

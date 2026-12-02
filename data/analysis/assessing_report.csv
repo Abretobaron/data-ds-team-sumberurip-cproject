@@ -2,11 +2,11 @@ no,tabel,kolom,masalah,jumlah_baris,rencana_penanganan
 1,transactions,total_items,"angka tersimpan sebagai teks (mis. 'Rp 1.234.000', '3 item')",27,"ubah ke numerik dengan parser (hapus 'Rp', titik ribuan, satuan)"
 2,transactions,net_amount,"angka tersimpan sebagai teks (mis. 'Rp 1.234.000', '3 item')",83,"ubah ke numerik dengan parser (hapus 'Rp', titik ribuan, satuan)"
 3,transactions,(seluruh baris),baris duplikat persis,33,hapus duplikat (pertahankan 1)
-4,transactions,transaction_date,"format tanggal campur (YYYY-MM-DD, DD/MM/YYYY, DD-Mon-YYYY)",825,parse semua format menjadi tanggal baku YYYY-MM-DD
-5,transactions,branch,nama cabang tidak konsisten (18 variasi untuk 3 cabang),2830,petakan ke branch_id (BR01/BR02/BR03)
-6,transactions,customer_type,variasi penulisan jenis pelanggan,2830,normalisasi ke umum/rekanan/keluarga/pemerintah
+4,transactions,transaction_date,"format tanggal campur (YYYY-MM-DD, DD/MM/YYYY, DD-Mon-YYYY)",2473,parse semua format menjadi tanggal baku YYYY-MM-DD
+5,transactions,branch,nama cabang tidak konsisten (19 variasi untuk 3 cabang),8602,petakan ke branch_id (BR01/BR02/BR03)
+6,transactions,customer_type,variasi penulisan jenis pelanggan,8602,normalisasi ke umum/rekanan/keluarga/pemerintah
 7,transactions,customer_type,nilai kosong,55,isi dari tabel pelanggan berdasarkan customer_id
-8,transactions,transaction_type,variasi penulisan jenis transaksi,2830,normalisasi ke retail/rekanan/pemerintah_inaproc
+8,transactions,transaction_type,variasi penulisan jenis transaksi,8602,normalisasi ke retail/rekanan/pemerintah_inaproc
 9,transactions,discount_amount,nilai kosong,27,hitung ulang dari jumlah diskon detail transaksi
 10,transactions,gross_amount,tidak konsisten dengan net_amount + discount_amount (dugaan salah ketik/outlier),3,hitung ulang dari qty x harga satuan detail transaksi
 11,transaction_details,(seluruh baris),baris duplikat persis,44,hapus duplikat
@@ -16,7 +16,7 @@ no,tabel,kolom,masalah,jumlah_baris,rencana_penanganan
 15,transaction_details,subtotal,nilai kosong,56,hitung ulang: qty x harga - diskon
 16,transaction_details,product_id,nilai kosong,28,pulihkan dari product_name_input (pencocokan nama + harga)
 17,transaction_details,transaction_id,foreign key yatim,4,rekonsiliasi dengan baris tetangga (detail_id berurutan) dan total transaksi
-18,products,category,variasi penulisan kategori (26 variasi untuk 8 kategori),396,normalisasi ke 8 kategori baku
+18,products,category,variasi penulisan kategori (27 variasi untuk 9 kategori),452,normalisasi ke 9 kategori baku
 19,products,product_id,near-duplicate produk (id berakhiran -DUP),6,hapus baris -DUP setelah dibandingkan dengan produk asli
 20,products,brand,nilai kosong,15,pulihkan dari nama produk / daftar merek
 21,products,cost_price,nilai kosong,7,pulihkan dari cost_subtotal / quantity pada detail transaksi

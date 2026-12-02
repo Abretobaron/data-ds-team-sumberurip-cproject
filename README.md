@@ -38,7 +38,7 @@ docs/                dokumen penjelasan (docx)
 | 01 | `01_gathering_assessing` | memuat data mentah & menilai kualitas | `data/analysis/assessing_report.csv` |
 | 02 | `02_cleaning` | membersihkan, mencatat alasan tiap penanganan, validasi 27 cek | `data/clean/*.csv`, `cleaning_log.csv` |
 | 03 | `03_eda_analisis` | menjawab 6 pertanyaan bisnis, KPI, grafik | tabel & `figures/*.png` di `data/analysis/` |
-| 04 | `04_prediksi_permintaan_restock` | prediksi permintaan mingguan (bandingkan 4 model) + rekomendasi restock | `demand_forecast.csv`, `restock_recommendation.csv` |
+| 04 | `04_prediksi_permintaan_restock` | prediksi permintaan mingguan (4 model regresi) + klasifikasi risiko stok 3 kelas (3 model) + rekomendasi restock | `demand_forecast.csv`, `stock_risk_classification_comparison.csv`, `restock_recommendation.csv` |
 | 05 | `05_serah_terima_fs_genai` | membuat paket data untuk Full-stack & Gen AI + kontrak data | folder `handoff/` |
 
 **Opsi B – tanpa Jupyter (cukup Python):**

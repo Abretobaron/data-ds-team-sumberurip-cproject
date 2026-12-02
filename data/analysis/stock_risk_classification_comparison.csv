@@ -1,0 +1,7 @@
+feature_set,model,accuracy,macro_f1,weighted_f1,recall_kritis,terbaik
+Feature Engineering (+7 fitur),Gradient Boosting,0.752,0.712,0.75,0.584,True
+Feature Engineering (+7 fitur),Random Forest,0.73,0.703,0.735,0.611,False
+Feature Engineering (+7 fitur),Logistic Regression,0.609,0.544,0.625,0.622,False
+Base (3 fitur inti),Gradient Boosting,0.615,0.532,0.607,0.405,False
+Base (3 fitur inti),Random Forest,0.555,0.524,0.577,0.654,False
+Base (3 fitur inti),Logistic Regression,0.567,0.495,0.567,0.654,False

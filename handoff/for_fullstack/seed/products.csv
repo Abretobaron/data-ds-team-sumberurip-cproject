@@ -173,7 +173,7 @@ BNM-0171,IRC EXATO NR 88 110/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,110/
 BNM-0172,IRC RX-01 F 110/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,110/70-17,532000,12,2,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
 BNM-0173,IRC NF 67 120/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,120/70-17,565000,12,4,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
 BNM-0174,IRC NR 83 120/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,120/70-17,565000,12,4,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
-BNM-0175,IRC EXATO ONR 88 120/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,120/70-17,565000,12,2,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
+BNM-0175,IRC EXATO NR 88 120/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,120/70-17,565000,12,2,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
 BNM-0176,IRC RX-01 R 120/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,120/70-17,565000,12,2,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
 BNM-0177,IRC RX-01 R 130/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,130/70-17,695000,12,2,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
 BNM-0178,IRC EXATO NR 88 130/70-17 Tubeless,Ban motor,ban luar tubeless,IRC,130/70-17,695000,12,2,True,pricelist_irc_het_2026-06-15 (transkripsi foto),owner_info
@@ -328,7 +328,7 @@ SPM-0029,Seal Shock Motor Honda Genuine Parts,Spare part motor,spare part motor,
 SPM-0030,Shock Belakang Motor Federal Parts,Spare part motor,spare part motor,Federal Parts,,291500,25,5,True,synthetic_assumption,owner_info
 SPM-0031,Shock Belakang Motor Yamaha Genuine Parts,Spare part motor,spare part motor,Yamaha Genuine Parts,,347500,25,9,True,synthetic_assumption,owner_info
 SPM-0032,Shock Belakang Motor Honda Genuine Parts,Spare part motor,spare part motor,Honda Genuine Parts,,339500,20,8,True,synthetic_assumption,owner_info
-SPM-0033,Piringan Cakram Motor Yamaha Genuine Parts,Spare part motor,spare part motor,Yamaha Genuine Parts,,227500,25,8,True,synthetic_assumption,owner_info
+SPM-0033,Ringan Cakram Motor Yamaha Genuine Parts,Spare part motor,spare part motor,Yamaha Genuine Parts,,227500,25,8,True,synthetic_assumption,owner_info
 SPM-0034,Filter Oli Motor Federal Parts,Spare part motor,spare part motor,Federal Parts,,25500,25,6,True,synthetic_assumption,owner_info
 SPM-0035,Kampas Kopling Set Motor Federal Parts,Spare part motor,spare part motor,Federal Parts,,131000,25,4,True,synthetic_assumption,owner_info
 SPM-0036,Kampas Kopling Set Motor Honda Genuine Parts,Spare part motor,spare part motor,Honda Genuine Parts,,148000,20,9,True,synthetic_assumption,owner_info
@@ -370,7 +370,7 @@ ACC-0005,Spakbor Depan,Aksesori kendaraan,aksesori,Aftermarket,,128000,5,6,True,
 ACC-0006,Stiker Striping,Aksesori kendaraan,aksesori,Aftermarket,,40000,5,5,True,synthetic_assumption,simulation_assumption
 ACC-0007,Jok Motor,Aksesori kendaraan,aksesori,Aftermarket,,241000,5,5,True,synthetic_assumption,simulation_assumption
 ACC-0008,Karet Mobil,Aksesori kendaraan,aksesori,Aftermarket,,325500,5,7,True,synthetic_assumption,simulation_assumption
-ACC-0009,Sarung Jko Mobil,Aksesori kendaraan,aksesori,Aftermarket,,474500,5,4,True,synthetic_assumption,simulation_assumption
+ACC-0009,Sarung Jok Mobil,Aksesori kendaraan,aksesori,Aftermarket,,474500,5,4,True,synthetic_assumption,simulation_assumption
 ACC-0010,Pewangi Mobil,Aksesori kendaraan,aksesori,Aftermarket,,25000,5,3,True,synthetic_assumption,simulation_assumption
 ACC-0011,Holder HP Motor,Aksesori kendaraan,aksesori,Aftermarket,,56000,5,6,True,synthetic_assumption,simulation_assumption
 ACC-0012,Dashcam,Aksesori kendaraan,aksesori,Aftermarket,,485000,5,4,True,synthetic_assumption,simulation_assumption
@@ -389,3 +389,59 @@ LNY-0009,Pompa Ban Manual,Perlengkapan otomotif lainnya,perlengkapan,Aftermarket
 LNY-0010,Tambal Ban Set,Perlengkapan otomotif lainnya,perlengkapan,Aftermarket,,22500,5,11,True,synthetic_assumption,simulation_assumption
 LNY-0011,Air Aki 1 L,Perlengkapan otomotif lainnya,perlengkapan,Aftermarket,,12500,5,7,True,synthetic_assumption,simulation_assumption
 LNY-0012,Dongkrak Botol 2T,Perlengkapan otomotif lainnya,perlengkapan,Aftermarket,,247500,5,10,True,synthetic_assumption,simulation_assumption
+BNM-0208,FDR Sport XR Evo 90/80-17 Tubeless,Ban motor,ban luar tubeless,FDR,90/80-17,295000,12,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0209,FDR Sport XR Evo 100/80-17 Tubeless,Ban motor,ban luar tubeless,FDR,100/80-17,355000,12,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0210,FDR Sport XR Evo 110/70-17 Tubeless,Ban motor,ban luar tubeless,FDR,110/70-17,395000,12,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0211,FDR Sport XR Evo 130/70-17 Tubeless,Ban motor,ban luar tubeless,FDR,130/70-17,475000,12,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0212,FDR Genzi Pro 90/80-17 Tubetype,Ban motor,ban luar tubetype,FDR,90/80-17,255000,12,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0213,FDR Sport MP27 90/80-14 Tubeless,Ban motor,ban luar tubeless,FDR,90/80-14,280000,12,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0214,Maxxis Victra S98 110/70-13 Tubeless,Ban motor,ban luar tubeless,Maxxis,110/70-13,330000,12,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0215,Maxxis Victra S98 130/70-13 Tubeless,Ban motor,ban luar tubeless,Maxxis,130/70-13,415000,12,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0216,Maxxis Victra S98 140/70-13 Tubeless,Ban motor,ban luar tubeless,Maxxis,140/70-13,460000,12,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0217,Indotire Ban Dalam Motor 275-17,Ban motor,ban dalam,Indotire,275-17,44000,12,6,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0218,Indotire Ban Dalam Motor 275-14,Ban motor,ban dalam,Indotire,275-14,41000,12,6,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNM-0219,Indotire Ban Dalam Motor 300-17,Ban motor,ban dalam,Indotire,300-17,49000,12,5,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNC-0034,GT Radial Maxmiler 165 R13,Ban mobil,ban luar mobil,GT Radial,165 R13,650000,10,4,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNC-0035,GT Radial Super 88N 550-13,Ban mobil,ban luar mobil,GT Radial,550-13,550000,10,4,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNC-0036,GT Radial Super 640-13,Ban mobil,ban luar mobil,GT Radial,640-13,655000,10,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNC-0037,GT Radial 155/80R12,Ban mobil,ban luar mobil,GT Radial,155/80R12,495000,10,4,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNC-0038,Hankook Kinergy Eco2 175/70R13,Ban mobil,ban luar mobil,Hankook,175/70R13,685000,10,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNC-0039,Hankook Kinergy Eco2 185/65R15,Ban mobil,ban luar mobil,Hankook,185/65R15,795000,10,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+BNC-0040,Hankook Dynapro 215/55R17,Ban mobil,ban luar mobil,Hankook,215/55R17,950000,10,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+OLI-0046,SGO Ecstar Matic 0.8 L,Oli,oli motor,SGO Ecstar,0.8 L,54000,12,6,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+OLI-0047,SGO Ecstar 1 L,Oli,oli motor,SGO Ecstar,1 L,59000,12,5,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+OLI-0048,Pertamina Meditran SC 1 L,Oli,oli mobil,Pertamina Meditran,1 L,56000,12,6,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+OLI-0049,Pertamina Prima XP 1 L,Oli,oli mobil,Pertamina Prima,1 L,65000,12,6,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+OLI-0050,Evalube Pro Synthetic 0.8 L,Oli,oli motor,Evalube,0.8 L,49000,12,6,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+OLI-0051,Evalube 2T Pro 0.7 L,Oli,oli motor,Evalube,0.7 L,46000,12,4,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+OLI-0052,Federal Ultratec Matic 0.8 L,Oli,oli motor,Federal Oil,0.8 L,48000,12,6,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+AKI-0013,Aki Yuasa NS40 Hybrid 12V 32Ah,Aki,aki mobil,Yuasa,12V 32Ah,795000,8,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+AKI-0014,Aki Yuasa NS40ZL MF 12V 35Ah,Aki,aki mobil,Yuasa,12V 35Ah,830000,8,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+AKI-0015,Aki Yuasa NS60 MF 12V 45Ah,Aki,aki mobil,Yuasa,12V 45Ah,890000,8,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+AKI-0016,Aki Yuasa NS70 Hybrid 12V 65Ah,Aki,aki mobil,Yuasa,12V 65Ah,1130000,8,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+AKI-0017,Aki Yuasa N70Z MF 12V 75Ah,Aki,aki mobil,Yuasa,12V 75Ah,1250000,8,1,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+AKI-0018,Aki Yuasa YTX7L-BS MF 12V 6Ah,Aki,aki motor,Yuasa,12V 6Ah,385000,8,2,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+AKI-0019,Aki GS Astra GTZ6V MF 12V 5Ah,Aki,aki motor,GS Astra,12V 5Ah,280000,8,3,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+ACC-0016,Pentil Ban Tubeless Kuningan,Aksesori kendaraan,ban & pelek,Aftermarket,,25000,5,10,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+LNY-0013,Lap Kanebo & Kit Pengkilap,Perlengkapan otomotif lainnya,perawatan kendaraan,Aftermarket,,45000,5,5,True,buku_kas_sumber_urip (referensi foto & harga pasar),simulation_assumption
+SPM-0045,Kiprok & Saklar Lampu Indoparts,Spare part motor,kelistrikan motor,Indoparts,,75000,20,4,True,buku_kas_sumber_urip (referensi foto & harga pasar),owner_info
+SRV-0001,Jasa Pasang Ban Luar Motor,Jasa servis,pasang ban,Sumber Urip,,15000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0002,Jasa Pasang Ban Dalam Motor,Jasa servis,pasang ban,Sumber Urip,,10000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0003,Jasa Tambal Ban Tubeless,Jasa servis,tambal ban,Sumber Urip,,15000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0004,Jasa Tambal Ban Biasa Press,Jasa servis,tambal ban,Sumber Urip,,15000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0005,Jasa Setrum / Cas Aki,Jasa servis,aki & kelistrikan,Sumber Urip,,25000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0006,Jasa Ganti Oli & Filter,Jasa servis,ganti oli,Sumber Urip,,15000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0007,Jasa Servis Ringan / Tune Up Motor,Jasa servis,servis ringan,Sumber Urip,,50000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0008,Jasa Pasang Kampas Rem / Girset,Jasa servis,rem & penggerak,Sumber Urip,,20000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0009,Jasa Setel Garpu / Sok Motor,Jasa servis,kaki-kaki motor,Sumber Urip,,70000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0010,Jasa Kolter & Stes Mesin,Jasa servis,servis mesin,Sumber Urip,,150000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0011,Jasa Bersihin Pelek & Cek Nitrogen,Jasa servis,ban & pelek,Sumber Urip,,15000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0012,Jasa Pasang Ban Mobil & Potong Dasar,Jasa servis,pasang ban mobil,Sumber Urip,,35000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0013,Jasa Balik Ban Luar & Pasang Pentil,Jasa servis,ban & pelek,Sumber Urip,,25000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0014,"Jasa Pasang Sil Sok, Laher & Karet Tromol",Jasa servis,kaki-kaki motor,Sumber Urip,,30000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0015,Jasa Servis CVT / Ganti V-Belt & Roller,Jasa servis,cvt & matic,Sumber Urip,,35000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0016,"Jasa Pasang Kelistrikan, Kiprok & Lampu",Jasa servis,aki & kelistrikan,Sumber Urip,,25000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0017,Jasa Kuras & Ganti Air Radiator,Jasa servis,pendingin mesin,Sumber Urip,,25000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0018,Jasa Las Ringan & Perbaikan Rangka,Jasa servis,las & bodi,Sumber Urip,,25000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0019,Jasa Cat Pilok Pelek / Bodi Ringan,Jasa servis,cat & bodi,Sumber Urip,,30000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption
+SRV-0020,Jasa Tambal & Pindah Ban Mobil,Jasa servis,ban mobil,Sumber Urip,,40000,5,0,True,buku_kas_sumber_urip (referensi foto),simulation_assumption

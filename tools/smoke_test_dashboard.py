@@ -50,8 +50,10 @@ if MODE != "default":
     print(f"Mode {MODE}: success={calls.get('success', 0)} error={calls.get('error', 0)}")
     assert (calls.get("success", 0) == 1) if MODE == "upload_ok" else (calls.get("error", 0) >= 1)
     print("UJI ASAP DASHBOARD (", MODE, "): LOLOS"); sys.exit(0)
-need = ["set_page_config", "title", "metric", "line_chart", "bar_chart", "dataframe", "tabs", "multiselect"]
+need = ["set_page_config", "title", "metric", "dataframe", "tabs", "multiselect"]
 missing = [n for n in need if n not in calls]
+if "altair_chart" not in calls:
+    missing += [n for n in ("line_chart", "bar_chart") if n not in calls]
 print("Pemanggilan komponen:", dict(sorted(calls.items())))
 assert not missing, f"komponen tidak terpanggil: {missing}"
 print("\nUJI ASAP DASHBOARD: LOLOS (logika data berjalan tanpa error)")

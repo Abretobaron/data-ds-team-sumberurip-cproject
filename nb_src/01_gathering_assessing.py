@@ -172,7 +172,7 @@ name_issue = pr.product_name.str.contains(r"\s{2,}|^\s|\s$", regex=True) | (pr.p
 print("selling_price teks:", sp_text.sum(), "| discount_percentage teks '%':", dp_text.sum(), "| nama bermasalah (spasi/kapital):", name_issue.sum())
 
 # %%
-add("products", "category", "variasi penulisan kategori (%d variasi untuk 8 kategori)" % pr.category.nunique(), len(pr), "normalisasi ke 8 kategori baku")
+add("products", "category", "variasi penulisan kategori (%d variasi untuk 9 kategori)" % pr.category.nunique(), len(pr), "normalisasi ke 9 kategori baku")
 add("products", "product_id", "near-duplicate produk (id berakhiran -DUP)", dupid.sum(), "hapus baris -DUP setelah dibandingkan dengan produk asli")
 add("products", "brand", "nilai kosong", pr.brand.isna().sum(), "pulihkan dari nama produk / daftar merek")
 add("products", "cost_price", "nilai kosong", pr.cost_price.isna().sum(), "pulihkan dari cost_subtotal / quantity pada detail transaksi")

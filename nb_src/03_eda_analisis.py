@@ -103,7 +103,8 @@ cat_branch = fact.pivot_table(index="category", columns="branch_name", values="s
 cat_branch.reset_index().to_csv(f"{ANALYSIS}/sales_category_by_branch.csv", index=False)
 display((cat_branch / cat_branch.sum() * 100).round(1))
 
-cs.hbar(list(by_cat.category), list(by_cat.omzet_bersih), "Omzet Bersih per Kategori Suku Cadang di Tiga Cabang (1 Agu–31 Okt 2026)",
+PER_TXT = f"{cs.tgl(tx.transaction_date.min())}–{cs.tgl(tx.transaction_date.max())} {tx.transaction_date.max().year}"
+cs.hbar(list(by_cat.category), list(by_cat.omzet_bersih), f"Omzet Bersih per Kategori Suku Cadang & Jasa di Tiga Cabang ({PER_TXT})",
         "Omzet bersih (Rupiah)", f"{FIG}/omzet_per_kategori.png")
 
 # %% [markdown]
@@ -145,7 +146,7 @@ over = (fact.discount > fact.std_disc_amount + 100).sum()      # toleransi pembu
 print("Baris dengan diskon MELEBIHI batas standar produk:", over)
 
 by_type = fact.groupby("customer_type").agg(omzet_kotor=("gross_line", "sum"), diskon=("discount", "sum")).assign(diskon_efektif_pct=lambda x: (x.diskon / x.omzet_kotor * 100).round(2)).reset_index()
-cs.vbar([t.capitalize() for t in by_type.customer_type], list(by_type.diskon_efektif_pct), "Diskon Efektif per Jenis Pelanggan (1 Agu–31 Okt 2026)",
+cs.vbar([t.capitalize() for t in by_type.customer_type], list(by_type.diskon_efektif_pct), f"Diskon Efektif per Jenis Pelanggan ({PER_TXT})",
         "Diskon efektif (% dari omzet kotor)", f"{FIG}/diskon_per_jenis_pelanggan.png", fmt=lambda v, _=None: f"{v:g}%", label_fmt=lambda v: f"{v:.2f}%".replace(".", ","))
 
 # %% [markdown]
@@ -212,7 +213,7 @@ mc = mc.sort_values("margin_pct", ascending=False); mc.to_csv(f"{ANALYSIS}/margi
 mt = tx.groupby("customer_type").agg(omzet_bersih=("net_amount", "sum"), laba_kotor=("gross_profit", "sum"), fee=("other_cost", "sum")).reset_index()
 mt["margin_pct"] = (mt.laba_kotor / mt.omzet_bersih * 100).round(2); mt.to_csv(f"{ANALYSIS}/margin_by_customer_type.csv", index=False)
 display(mc); display(mt)
-cs.hbar(list(mc.category), list(mc.margin_pct), "Margin Laba Kotor per Kategori Suku Cadang (1 Agu–31 Okt 2026)",
+cs.hbar(list(mc.category), list(mc.margin_pct), f"Margin Laba Kotor per Kategori Suku Cadang & Jasa ({PER_TXT})",
         "Margin laba kotor (% dari omzet bersih)", f"{FIG}/margin_per_kategori.png", fmt=lambda v, _=None: f"{v:g}%", label_fmt=lambda v: f"{v:.2f}%".replace(".", ","), warna=cs.PAL[2])
 
 # %% [markdown]
@@ -258,4 +259,4 @@ print(f"6. {kpi['produk_stok_menipis_atau_habis']} kombinasi cabang-produk berst
 # 3. **Pantau stok menipis** per cabang dengan daftar rekomendasi restock (`04_prediksi_permintaan_restock`).
 # 4. Evaluasi margin kategori dengan diskon tinggi (spare part) dan dampak fee bengkel rekanan.
 #
-# Keterbatasan: data sintetis; harga modal sintetis; periode hanya 3 bulan; tidak ada musiman nyata; tidak ada data retur/servis.
+# Keterbatasan: data sintetis berbasis referensi buku Kios Sumber Urip; harga modal sintetis; periode 10 bulan (Jan–Okt 2026); belum ada data retur.

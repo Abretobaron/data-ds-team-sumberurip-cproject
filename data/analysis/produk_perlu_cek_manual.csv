@@ -1,10 +1,8 @@
 product_id,product_name
-BNM-0175,IRC EXATO ONR 88 120/70-17 Tubeless
 OLI-0023,Pertamina Enduro Matic 0.8 L
 AKI-0012,Aki Incoe Mobil 12V 60Ah
 SPM-0017,Kampas Ganda CVT Motor Yamaha Genuine Parts
 SPM-0029,Seal Shock Motor Honda Genuine Parts
-SPM-0033,Piringan Cakram Motor Yamaha Genuine Parts
 SPM-0041,Handle Rem Motor Federal Parts
 SPC-0008,Filter Bensin Mobil NGK
 SPC-0010,Wiper Blade Mobil Denso
@@ -15,8 +13,6 @@ ACC-0003,Cover Motor
 ACC-0004,Lampu LED Motor
 ACC-0005,Spakbor Depan
 ACC-0006,Stiker Striping
-ACC-0007,Jok Motor
-ACC-0009,Sarung Jko Mobil
 ACC-0010,Pewangi Mobil
 ACC-0011,Holder HP Motor
 ACC-0012,Dashcam
@@ -31,5 +27,27 @@ LNY-0006,Cairan Pembersih Kaca
 LNY-0007,Lakban Listrik
 LNY-0008,Kunci Busi
 LNY-0009,Pompa Ban Manual
-LNY-0010,Tambal Ban Set
 LNY-0012,Dongkrak Botol 2T
+BNM-0212,FDR Genzi Pro 90/80-17 Tubetype
+BNC-0034,GT Radial Maxmiler 165 R13
+BNC-0040,Hankook Dynapro 215/55R17
+OLI-0048,Pertamina Meditran SC 1 L
+OLI-0049,Pertamina Prima XP 1 L
+OLI-0052,Federal Ultratec Matic 0.8 L
+ACC-0016,Pentil Ban Tubeless Kuningan
+LNY-0013,Lap Kanebo & Kit Pengkilap
+SPM-0045,Kiprok & Saklar Lampu Indoparts
+SRV-0004,Jasa Tambal Ban Biasa Press
+SRV-0005,Jasa Setrum / Cas Aki
+SRV-0007,Jasa Servis Ringan / Tune Up Motor
+SRV-0008,Jasa Pasang Kampas Rem / Girset
+SRV-0009,Jasa Setel Garpu / Sok Motor
+SRV-0010,Jasa Kolter & Stes Mesin
+SRV-0011,Jasa Bersihin Pelek & Cek Nitrogen
+SRV-0012,Jasa Pasang Ban Mobil & Potong Dasar
+SRV-0013,Jasa Balik Ban Luar & Pasang Pentil
+SRV-0014,"Jasa Pasang Sil Sok, Laher & Karet Tromol"
+SRV-0017,Jasa Kuras & Ganti Air Radiator
+SRV-0018,Jasa Las Ringan & Perbaikan Rangka
+SRV-0019,Jasa Cat Pilok Pelek / Bodi Ringan
+SRV-0020,Jasa Tambal & Pindah Ban Mobil

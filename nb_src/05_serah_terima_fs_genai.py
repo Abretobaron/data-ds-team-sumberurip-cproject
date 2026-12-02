@@ -59,12 +59,12 @@ def save(df, path, penerima, tujuan):
 # %%
 last = iv[iv.stock_date == iv.stock_date.max()]
 save(br, f"{FS}/seed/branches.csv", "Full-stack", "master cabang")
-save(pr.drop(columns=["cost_price", "marked_in_photo", "verify_note"]), f"{FS}/seed/products.csv", "Full-stack", "katalog produk (TANPA harga modal) untuk kasir & pemilik")
+save(pr.drop(columns=["cost_price", "marked_in_photo", "verify_note"]), f"{FS}/seed/products.csv", "Full-stack", "katalog produk & jasa servis (TANPA harga modal) untuk kasir & pemilik")
 save(pr[["product_id", "cost_price"]], f"{FS}/seed/product_costs_OWNER_ONLY.csv", "Full-stack", "harga modal; HANYA boleh diakses peran pemilik")
 save(cu, f"{FS}/seed/customers.csv", "Full-stack", "master pelanggan/bengkel rekanan (fiktif) + partner_fee_pct")
 save(last[["branch_id", "product_id", "ending_stock", "stock_date"]].rename(columns={"ending_stock": "stock_qty", "stock_date": "as_of_date"}).merge(pr[["product_id", "minimum_stock"]], on="product_id"),
-     f"{FS}/seed/inventory_current.csv", "Full-stack", "stok terkini per cabang-produk (stok awal aplikasi)")
-save(tx, f"{FS}/seed/transactions_history.csv", "Full-stack", "riwayat transaksi sintetis 3 bulan (opsional, untuk demo/dashboard)")
+     f"{FS}/seed/inventory_current.csv", "Full-stack", "stok terkini per cabang-produk fisik (Jasa servis non-stok)")
+save(tx, f"{FS}/seed/transactions_history.csv", "Full-stack", "riwayat transaksi sintetis 10 bulan (Jan–Okt 2026, referensi buku Sumber Urip)")
 save(dt, f"{FS}/seed/transaction_details_history.csv", "Full-stack", "detail riwayat transaksi sintetis (opsional)")
 
 # %% [markdown]
@@ -83,7 +83,11 @@ rules = pd.DataFrame([
 ], columns=["customer_type", "mode_diskon", "default_pct_dari_batas", "maks_pct_dari_batas", "catatan"]).merge(beh, on="customer_type", how="left")
 rules["status_aturan"] = "ASUMSI SIMULASI - perlu konfirmasi pemilik"
 cat_std = pr.groupby("category").agg(batas_standar_min_pct=("discount_percentage", "min"), batas_standar_maks_pct=("discount_percentage", "max"), sumber_aturan=("discount_rule_source", "first")).reset_index()
-cat_std["catatan"] = np.where(cat_std.category.str.startswith("Spare part"), "20% atau 25% ditentukan per produk (kolom products.discount_percentage); aturan pemilik belum merinci kapan 20/25", "")
+cat_std["catatan"] = np.select(
+    [cat_std.category.str.startswith("Spare part"), cat_std.category == "Jasa servis"],
+    ["20% atau 25% ditentukan per produk (kolom products.discount_percentage); aturan pemilik belum merinci kapan 20/25", "Kategori jasa perbaikan kendaraan (non-stok fisik)"],
+    "",
+)
 display(rules); display(cat_std)
 save(rules, f"{FS}/seed/discount_rules_by_customer_type.csv", "Full-stack", "perilaku diskon per jenis pelanggan (untuk mesin harga)")
 save(cat_std, f"{FS}/seed/discount_limit_by_category.csv", "Full-stack", "batas diskon standar per kategori")
@@ -95,7 +99,7 @@ save(cat_std, f"{FS}/seed/discount_limit_by_category.csv", "Full-stack", "batas 
 # %%
 files = ["kpi_summary", "sales_by_category", "sales_by_branch_month", "sales_by_day", "sales_category_by_branch", "top_products", "product_movement",
          "discount_analysis", "margin_by_category", "margin_by_customer_type", "weekday_pattern", "stock_status", "restock_recommendation",
-         "demand_forecast", "weekly_demand_history", "model_comparison"]
+         "demand_forecast", "weekly_demand_history", "model_comparison", "stock_risk_classification_comparison"]
 for f in files:
     df = pd.read_csv(f"{ANALYSIS}/{f}.csv")
     save(df, f"{FS}/dashboard_data/{f}.csv", "Full-stack", "data dasbor/analisis")
@@ -115,6 +119,7 @@ summary = {
     "peringatan_stok_teratas": recs(rec[rec.status_restock.isin(["Habis", "Restock segera"])].head(30)),
     "prediksi_permintaan_mingguan": recs(fc),
     "perbandingan_model_prediksi": recs(pd.read_csv(f"{ANALYSIS}/model_comparison.csv")),
+    "perbandingan_model_risiko_stok": recs(pd.read_csv(f"{ANALYSIS}/stock_risk_classification_comparison.csv")),
 }
 with open(f"{FS}/dashboard_data/dashboard_summary.json", "w", encoding="utf-8") as f: json.dump(summary, f, ensure_ascii=False, indent=1)
 manifest.append(dict(penerima="Full-stack", file="for_fullstack/dashboard_data/dashboard_summary.json", baris=len(summary), kolom=0, tujuan="satu file JSON berisi seluruh hasil analisis untuk endpoint dasbor"))
@@ -129,19 +134,34 @@ print("JSON ditulis; bagian:", list(summary))
 def aliases(r):
     name = r.product_name; low = name.lower(); size = str(r.size_spec) if pd.notna(r.size_spec) else ""
     out = {("nama lengkap", low)}
-    if r.brand == "IRC" and r.subcategory.startswith("ban luar"):
-        typ = name.split(" ")[-1]; pat = name.replace("IRC", "", 1).replace(size, "").replace(typ, "").strip().lower()
-        out |= {("irc pola ukuran", f"irc {pat} {size}"), ("ban irc ukuran", f"ban irc {size} {pat}"), ("pola ukuran", f"{pat} {size}"), ("ukuran pola", f"{size} {pat}")}
+    if r.brand in ("IRC", "FDR", "Maxxis") and r.subcategory.startswith("ban luar"):
+        b_low = str(r.brand).lower()
+        typ = name.split(" ")[-1]; pat = name.replace(str(r.brand), "", 1).replace(size, "").replace(typ, "").strip().lower()
+        out |= {("merek pola ukuran", f"{b_low} {pat} {size}"), ("ban merek ukuran", f"ban {b_low} {size} {pat}"), ("pola ukuran", f"{pat} {size}"), ("ukuran pola", f"{size} {pat}")}
         if typ.lower() == "tubeless": out.add(("ban tubeless", f"ban {size} {pat} tubeless"))
     elif r.subcategory == "ban dalam":
-        out |= {("ban dalam", f"ban dalam {low.split('ban dalam')[-1].strip()}"), ("ban dalam irc", "ban dalam irc " + low.split("ban dalam")[-1].strip())}
+        tail = low.split("ban dalam")[-1].strip(); b_low = str(r.brand).lower()
+        out |= {("ban dalam", f"ban dalam {tail}"), ("ban dalam merek", f"ban dalam {b_low} {tail}")}
     elif r.category in ("Oli",):
         out |= {("pakai kata oli", "oli " + low), ("tanpa merek", low.replace(str(r.brand).lower(), "").strip())}
     elif r.category == "Ban mobil":
         out |= {("ban mobil", "ban mobil " + low), ("ukuran", size.lower())}
+    elif r.category == "Aki":
+        m_aki = re.search(r"\b([A-Z]{1,4}\d+[A-Z0-9-]*)\b", name)
+        if m_aki:
+            kode = m_aki.group(1).lower()
+            out |= {("kode aki", f"aki {kode}"), ("merek kode aki", f"aki {str(r.brand).lower()} {kode}"), ("tipe saja", kode)}
+        out.add(("aki tanpa merek", low.replace(str(r.brand).lower(), "").strip()))
+    elif r.category == "Jasa servis":
+        short_srv = re.sub(r"^jasa\s+", "", low).replace(" / ", " ").strip()
+        parts = [p.strip() for p in re.split(r"[/&,]", re.sub(r"^jasa\s+", "", low)) if len(p.strip()) >= 4]
+        out |= {("tanpa kata jasa", short_srv), ("ongkos jasa", f"ongkos {short_srv}"), ("biaya jasa", f"biaya {short_srv}")}
+        for p in parts:
+            out |= {("sub layanan", p), ("ongkos sub layanan", f"ongkos {p}"), ("biaya sub layanan", f"biaya {p}")}
     else:
         out |= {("tanpa merek", re.sub(str(r.brand).lower(), "", low).strip()), ("pakai kata kunci", low.replace(" motor", "").replace(" mobil", "").strip())}
-    return sorted((t, a) for t, a in out if a and len(a) >= 3)      # diurutkan agar hasil selalu sama (reproducible)
+    cleaned = [(t, re.sub(r"\s+", " ", a).strip()) for t, a in out]
+    return sorted((t, a) for t, a in cleaned if a and len(a) >= 3)      # diurutkan agar hasil selalu sama (reproducible)
 rows = [dict(product_id=r.product_id, canonical_name=r.product_name, category=r.category, brand=r.brand, alias=a, alias_type=t) for r in pr.itertuples() for t, a in aliases(r)]
 alias_df = pd.DataFrame(rows).drop_duplicates(["product_id", "alias"])
 save(alias_df, f"{AI}/product_alias_dictionary.csv", "Gen AI", "alias nama produk -> product_id (normalisasi entitas produk)")
@@ -168,29 +188,35 @@ CT_PHRASE = {"rekanan": ["bengkel rekanan", "bengkel langganan"], "pemerintah": 
 BR_PHRASE = {b: g.alias.tolist() for b, g in branch_alias.groupby("branch_id")}
 T = {
  "tanya_harga": ["harga {p} berapa?", "{p} harganya berapa ya", "brp harga {p}", "berapa {p}?", "info harga {p} dong", "{p} berapaan kak?", "price list {p}",
-                 "kak harga {p} brp", "minta harga {p}", "harga {p} sekarang", "{p} harga satuannya berapa", "tolong cek harga {p}", "harga {p} di {b} berapa"],
+                 "kak harga {p} brp", "minta harga {p}", "harga {p} sekarang", "{p} harga satuannya berapa", "tolong cek harga {p}", "harga {p} di {b} berapa",
+                 "ongkos {p} berapa ya?", "biaya {p} di {b} berapa?", "tarif {p} sekarang brp kak"],
  "tanya_diskon": ["{p} bisa diskon berapa?", "ada diskon untuk {p}?", "diskon {p} berapa persen", "bisa nego {p}?", "kalau {t}, diskon {p} berapa?", "potongan harga {p} ada ga",
-                  "harga khusus {t} untuk {p} berapa", "{p} kalau ambil banyak dapat diskon?", "boleh kurang ga {p}", "{p} bisa dikasih harga {t}?"],
+                  "harga khusus {t} untuk {p} berapa", "{p} kalau ambil banyak dapat diskon?", "boleh kurang ga {p}", "{p} bisa dikasih harga {t}?",
+                  "untuk {t}, {p} dapat potongan berapa persen?"],
  "cek_stok": ["stok {p} ada?", "{p} ready ga?", "cek stok {p} di {b}", "{p} masih ada di {b}?", "sisa {p} di {b} berapa", "{p} kosong ga di {b}", "available {p}?",
-              "di {b} ada {p} ga", "{p} ada ngga kak", "stok {p} di {b} berapa"],
+              "di {b} ada {p} ga", "{p} ada ngga kak", "stok {p} di {b} berapa", "cabang {b} masih nyetok {p} ga?"],
 }
-LAINNYA = [("sapaan", s) for s in ["halo", "hai kak", "selamat pagi", "selamat siang kak", "selamat sore", "permisi", "assalamualaikum", "om swastiastu", "halo admin", "test"]] + \
-          [("terima kasih", s) for s in ["terima kasih", "makasih kak", "ok siap makasih", "oke noted", "sip terima kasih banyak"]] + \
-          [("jam buka {b}", s) for s in ["jam buka {b} jam berapa?", "{b} buka sampai jam berapa", "hari minggu {b} buka ga?", "{b} tutup jam berapa"]] + \
-          [("alamat {b}", s) for s in ["alamat {b} di mana?", "lokasi cabang {b} dimana ya", "share lokasi {b} dong", "{b} dekat apa ya"]] + \
-          [("servis", s) for s in ["bisa servis motor di sini?", "motor saya mogok kenapa ya", "ganti oli sekalian pasang berapa lama", "ada montir yang ready sekarang?", "mobil saya bunyi kasar di roda"]] + \
-          [("pesan antar / pembayaran", s) for s in ["bisa pesan antar ke rumah?", "bisa bayar pakai transfer?", "terima qris ga", "bisa kredit ga", "ongkir ke kerobokan berapa"]] + \
-          [("di luar konteks", s) for s in ["siapa presiden indonesia", "cuaca hari ini bagaimana", "resep nasi goreng enak", "tolong buatkan puisi", "apa itu bitcoin", "cara belajar python",
-                                           "rekomendasi film bagus", "berapa kurs dolar hari ini", "terjemahkan ke bahasa inggris", "skor bola semalam", "siapa penemu lampu",
-                                           "bagaimana cara investasi saham", "ceritakan lelucon", "apa ibukota australia", "bantu kerjakan tugas matematika saya"]]
-LAINNYA += [("sapaan", s) for s in ["selamat malam", "pagi kak", "hai admin sumber urip", "halo bengkel", "kak mau tanya", "boleh tanya ga", "halo min", "siang kak"]] + \
-          [("terima kasih", s) for s in ["thanks ya", "terima kasih infonya", "oke makasih banyak", "baik kak terima kasih"]] + \
-          [("jam buka {b}", s) for s in ["{b} buka jam berapa", "jam operasional {b}", "hari libur {b} buka?", "{b} buka tiap hari ga"]] + \
-          [("alamat {b}", s) for s in ["{b} di sebelah mana", "gmaps {b} dong", "arah ke {b} lewat mana", "nomor wa {b} berapa"]] + \
-          [("servis", s) for s in ["bisa pasang ban sekalian?", "berapa lama ganti kampas rem", "tambal ban bisa ga", "rem motor saya blong gimana", "aki mobil saya tekor kenapa", "bisa tune up motor?"]] + \
-          [("pesan antar / pembayaran", s) for s in ["bisa cod ga", "kirim luar kota bisa?", "bisa transfer bca?", "ada garansi ga", "bisa tukar kalau salah ukuran", "bisa bikin nota atas nama bengkel?"]] + \
-          [("di luar konteks", s) for s in ["siapa juara piala dunia 2022", "cara membuat kue bolu", "apa kabar", "kamu AI ya", "ceritakan tentang sejarah bali", "harga emas hari ini", "tolong rangkum berita hari ini",
-                                           "bagaimana cara diet sehat", "jelaskan teori relativitas", "kapan hari raya galungan", "nomor telepon polisi berapa", "buatkan kode python untuk kalkulator"]]
+LAINNYA = [("sapaan", s) for s in ["halo", "hai kak", "selamat pagi", "selamat siang kak", "selamat sore", "permisi", "assalamualaikum", "om swastiastu", "halo admin", "test", "selamat malam", "pagi kak", "hai admin sumber urip", "halo bengkel", "kak mau tanya", "boleh tanya ga", "halo min", "siang kak", "halo asisten", "selamat pagi min"]] + \
+          [("terima kasih", s) for s in ["terima kasih", "makasih kak", "ok siap makasih", "oke noted", "sip terima kasih banyak", "thanks ya", "terima kasih infonya", "oke makasih banyak", "baik kak terima kasih", "makasih infonya min"]] + \
+          [("jam buka {b}", s) for s in ["jam buka {b} jam berapa?", "{b} buka sampai jam berapa", "hari minggu {b} buka ga?", "{b} tutup jam berapa", "{b} buka jam berapa", "jam operasional {b}", "hari libur {b} buka?", "{b} buka tiap hari ga"]] + \
+          [("alamat {b}", s) for s in ["alamat {b} di mana?", "lokasi cabang {b} dimana ya", "share lokasi {b} dong", "{b} dekat apa ya", "{b} di sebelah mana", "gmaps {b} dong", "arah ke {b} lewat mana", "nomor wa {b} berapa"]] + \
+          [("servis", s) for s in ["bisa servis motor di sini?", "motor saya mogok kenapa ya", "ganti oli sekalian pasang berapa lama", "ada montir yang ready sekarang?", "mobil saya bunyi kasar di roda", "bisa pasang ban sekalian?", "berapa lama ganti kampas rem", "tambal ban bisa ga", "rem motor saya blong gimana", "aki mobil saya tekor kenapa", "bisa tune up motor?", "bisa spooring balancing mobil?", "servis berkala motor matic berapa lama", "kalau pasang aki baru dibantu pasang ga"]] + \
+          [("pesan antar / pembayaran", s) for s in ["bisa pesan antar ke rumah?", "bisa bayar pakai transfer?", "terima qris ga", "bisa kredit ga", "ongkir ke kerobokan berapa", "bisa cod ga", "kirim luar kota bisa?", "bisa transfer bca?", "ada garansi ga", "bisa tukar kalau salah ukuran", "bisa bikin nota atas nama bengkel?", "pembayaran pakai debit bisa?"]] + \
+          [("di luar konteks", s) for s in [
+              "siapa presiden indonesia", "cuaca hari ini bagaimana", "resep nasi goreng enak", "tolong buatkan puisi", "apa itu bitcoin",
+              "cara belajar python", "rekomendasi film bagus", "berapa kurs dolar hari ini", "terjemahkan ke bahasa inggris", "skor bola semalam",
+              "siapa penemu lampu", "bagaimana cara investasi saham", "ceritakan lelucon", "apa ibukota australia", "bantu kerjakan tugas matematika saya",
+              "siapa juara piala dunia 2022", "cara membuat kue bolu", "apa kabar", "kamu AI ya", "ceritakan tentang sejarah bali",
+              "harga emas hari ini", "tolong rangkum berita hari ini", "bagaimana cara diet sehat", "jelaskan teori relativitas", "kapan hari raya galungan",
+              "nomor telepon polisi berapa", "buatkan kode python untuk kalkulator", "resep soto ayam lamongan", "opini kamu tentang pemilu bagaimana",
+              "hitung integral x kuadrat dx", "siapa gubernur bali sekarang", "cara daftar cpns tahun ini", "rekomendasi tempat wisata di ubud",
+              "jadwal pertandingan liga 1 hari ini", "cara mengatasi susah tidur", "apa arti mimpi jatuh dari tebing", "tolong tulis email lamaran kerja",
+              "resep rendang daging sapi empuk", "berapa luas negara indonesia", "siapa pencipta lagu indonesia raya", "cara membuat kopi susu kekinian",
+              "prediksi cuaca besok di denpasar", "jelaskan rumus hukum newton", "apa perbedaan saham dan reksadana", "rekomendasi anime terbaik",
+              "bagaimana cara merawat tanaman anggrek", "tolong buatkan pantun jenaka", "apa ibu kota negara jepang", "siapa penulis novel laskar pelangi",
+              "cara menghitung luas segitiga", "rekomendasi laptop untuk kuliah", "kapan jadwal libur nasional bulan depan", "bagaimana cara membuat website html",
+          ]]
+LAINNYA_PREFIX = ["", "kak ", "min ", "mau tanya, ", "permisi, ", "coba tanya ", "tolong info ", "eh "]
 def swap_typo(s):
     i = int(rng.integers(2, max(3, len(s) - 2))); return s[:i] + s[i + 1] + s[i] + s[i + 2:] if len(s) > 5 else s
 def noise(s):
@@ -202,25 +228,39 @@ def noise(s):
     return s.strip()
 
 prods = pr.product_id.tolist()
+phys_prods = pr[pr.category != "Jasa servis"].product_id.tolist()
+srv_prods = pr[pr.category == "Jasa servis"].product_id.tolist()
+CHAT_PREFIX = ["", "", "", "kak ", "permisi, ", "mau tanya, ", "tolong cek ", "coba info "]
 rows = []
-TARGET = {"tanya_harga": 650, "tanya_diskon": 650, "cek_stok": 650}
+TARGET = {"tanya_harga": 680, "tanya_diskon": 650, "cek_stok": 650}
 for intent, temps in T.items():
     for ti, tpl in enumerate(temps):
         for _ in range(TARGET[intent] // len(temps) + 8):
-            pid = prods[int(rng.integers(len(prods)))]
+            if intent == "cek_stok":
+                pid = phys_prods[int(rng.integers(len(phys_prods)))]
+            elif intent == "tanya_harga" and (srv_prods and ("ongkos" in tpl or "biaya" in tpl or "tarif" in tpl or rng.random() < 0.12)):
+                pid = srv_prods[int(rng.integers(len(srv_prods)))]
+            else:
+                pid = prods[int(rng.integers(len(prods)))]
             b = list(BR_PHRASE)[int(rng.integers(3))]; ct = list(CT_PHRASE)[int(rng.integers(4))]
             txt = tpl.format(p=rng.choice(alias_pool[pid]), b=rng.choice(BR_PHRASE[b]), t=rng.choice(CT_PHRASE[ct]))
-            rows.append(dict(text=noise(txt), intent=intent, template_id=f"{intent}_T{ti:02d}", entity_product_id=pid,
+            pref = str(rng.choice(CHAT_PREFIX)) if not txt.startswith(("kak", "tolong")) else ""
+            rows.append(dict(text=noise(pref + txt), intent=intent, template_id=f"{intent}_T{ti:02d}", entity_product_id=pid,
                              entity_branch_id=b if "{b}" in tpl else None, entity_customer_type=ct if "{t}" in tpl else None, domain="in_domain"))
 for li, (grp, tpl) in enumerate(LAINNYA):
-    reps = 10 if "{b}" in tpl else 6
+    reps = 12 if "{b}" in tpl else (6 if grp == "di luar konteks" else 5)
     for _ in range(reps):
         b = list(BR_PHRASE)[int(rng.integers(3))]
-        rows.append(dict(text=noise(tpl.format(b=rng.choice(BR_PHRASE[b]))), intent="lainnya", template_id=f"lainnya_T{li:02d}", entity_product_id=None,
+        base_txt = tpl.format(b=rng.choice(BR_PHRASE[b]))
+        pref = "" if "{b}" in tpl or grp in ("sapaan", "terima kasih") else str(rng.choice(LAINNYA_PREFIX))
+        rows.append(dict(text=noise(pref + base_txt), intent="lainnya", template_id=f"lainnya_T{li:02d}", entity_product_id=None,
                          entity_branch_id=b if "{b}" in tpl else None, entity_customer_type=None, domain="out_of_domain" if grp == "di luar konteks" else "in_domain"))
 ds = pd.DataFrame(rows).drop_duplicates("text").reset_index(drop=True)
-# pembagian: 2 template per intent khusus test; sisanya acak 75/12.5/12.5
-unseen = {i: sorted(ds[ds.intent == i].template_id.unique())[-2:] for i in ds.intent.unique()}
+# pembagian: 2 template per intent (untuk 'lainnya': 2 in_domain + 4 out_of_domain) khusus test; sisanya acak 75/12.5/12.5
+unseen = {i: sorted(ds[ds.intent == i].template_id.unique())[-2:] for i in ["tanya_harga", "tanya_diskon", "cek_stok"]}
+l_in = sorted(ds[(ds.intent == "lainnya") & (ds.domain == "in_domain")].template_id.unique())[-2:]
+l_ood = sorted(ds[(ds.intent == "lainnya") & (ds.domain == "out_of_domain")].template_id.unique())[-4:]
+unseen["lainnya"] = l_in + l_ood
 ds["split"] = np.where(ds.apply(lambda r: r.template_id in unseen[r.intent], axis=1), "test", None)
 rest = ds.split.isna()
 ds.loc[rest, "split"] = rng.choice(["train", "val", "test"], size=rest.sum(), p=[.75, .125, .125])
@@ -244,9 +284,11 @@ display(ds.groupby("intent").head(3)[["text", "intent", "split", "entity_branch_
 
 # %%
 def kb_text(r):
-    src = "pricelist HET IRC Tire 15 Juni 2026" if "irc" in str(r.selling_price_source).lower() else "harga simulasi (data sintetis)"
+    src_s = str(r.selling_price_source).lower()
+    src = "pricelist HET IRC Tire 15 Juni 2026" if "irc" in src_s else ("referensi buku kas Sumber Urip (data sintetis)" if "buku_kas" in src_s else "harga simulasi (data sintetis)")
     sz = f" Ukuran/spesifikasi: {r.size_spec}." if pd.notna(r.size_spec) and str(r.size_spec).strip() else ""
-    return (f"{r.product_name} adalah produk kategori {r.category} bermerek {r.brand}.{sz} Harga jual daftar Rp {r.selling_price:,.0f}".replace(",", ".") +
+    kind = "layanan jasa bengkel" if r.category == "Jasa servis" else "produk"
+    return (f"{r.product_name} adalah {kind} kategori {r.category} bermerek {r.brand}.{sz} Harga jual daftar Rp {r.selling_price:,.0f}".replace(",", ".") +
             f" ({src}). Diskon standar maksimum yang boleh diberikan: {r.discount_percentage}% dari harga jual. Data ini sintetis untuk demonstrasi.")
 kb = pr.assign(doc_id=lambda d: "KB-" + d.product_id, text=lambda d: [kb_text(r) for r in d.itertuples()])[["doc_id", "product_id", "text", "category", "brand", "selling_price", "discount_percentage"]]
 kb["data_source"] = "synthetic"
@@ -261,7 +303,7 @@ print(kb.text.iloc[0])
 # Kamus data dibuat otomatis dari seluruh file yang diserahkan; deskripsi kolom diisi untuk kolom yang umum.
 
 # %%
-DESC = {"product_id": "ID produk (PK)", "product_name": "Nama produk baku", "category": "Kategori produk (8 nilai baku)", "subcategory": "Subkategori", "brand": "Merek",
+DESC = {"product_id": "ID produk (PK)", "product_name": "Nama produk baku", "category": "Kategori produk (9 nilai baku termasuk Jasa servis)", "subcategory": "Subkategori", "brand": "Merek",
         "size_spec": "Ukuran/spesifikasi", "selling_price": "Harga jual daftar (Rp)", "discount_percentage": "Batas diskon standar produk (%)", "minimum_stock": "Batas stok minimum (unit)",
         "cost_price": "Harga modal (Rp) - RAHASIA, hanya pemilik", "branch_id": "ID cabang (BR01 Padang Kerta, BR02 Jalan Nenas, BR03 Paye)", "branch_name": "Nama cabang",
         "customer_id": "ID pelanggan", "customer_type": "umum / rekanan / keluarga / pemerintah", "partner_fee_pct": "Fee bengkel rekanan kecil (0.05 = 5%)", "stock_qty": "Jumlah stok", "as_of_date": "Tanggal data stok",
@@ -269,7 +311,7 @@ DESC = {"product_id": "ID produk (PK)", "product_name": "Nama produk baku", "cat
         "gross_amount": "Omzet kotor (Rp)", "discount_amount": "Total diskon (Rp)", "gross_profit": "Laba kotor setelah fee (Rp)", "other_cost": "Fee bengkel rekanan (Rp)", "data_source": "synthetic = data simulasi",
         "text": "Kalimat pertanyaan", "intent": "Label intent", "split": "train / val / test", "template_id": "ID template pembuat kalimat (untuk split anti-kebocoran)", "entity_product_id": "Produk yang disebut (jika ada)",
         "entity_branch_id": "Cabang yang disebut (jika ada)", "entity_customer_type": "Jenis pelanggan yang disebut (jika ada)", "domain": "in_domain / out_of_domain", "alias": "Cara lain menyebut produk/cabang",
-        "alias_type": "Jenis alias", "doc_id": "ID dokumen RAG", "status_restock": "Habis / Restock segera / Waspada / Aman", "saran_jumlah_pesan": "Saran jumlah pesan ke pemasok (unit)", "titik_pesan": "Reorder point (unit)",
+        "alias_type": "Jenis alias", "doc_id": "ID dokumen RAG", "status_restock": "Habis / Restock segera / Waspada / Aman", "risiko_stok": "Klasifikasi 3 kelas saat ini: Aman / Waspada / Kritis", "prediksi_risiko_periode_depan": "Prediksi ML risiko stok periode berikutnya (Aman / Waspada / Kritis)", "prob_kritis_pct": "Probabilitas risiko Kritis periode berikutnya (%)", "model_klasifikasi": "Nama model klasifikasi risiko stok terbaik", "feature_set": "Set fitur model klasifikasi (Base vs Feature Engineering)", "macro_f1": "Macro F1-Score pada unseen test data", "weighted_f1": "Weighted F1-Score pada unseen test data", "recall_kritis": "Recall khusus kelas Kritis", "saran_jumlah_pesan": "Saran jumlah pesan ke pemasok (unit)", "titik_pesan": "Reorder point (unit)",
         "forecast_units": "Prediksi unit terjual per minggu", "week_start": "Senin awal minggu", "omzet_bersih": "Omzet bersih (Rp)", "jumlah_transaksi": "Jumlah transaksi", "stok_sekarang": "Stok terkini"}
 dd = []
 for m in manifest:
@@ -295,7 +337,7 @@ fs_md = f"""# Kontrak Data: Data Science → Tim Full-stack
 | Folder | Isi | Cara pakai |
 |---|---|---|
 | `seed/` | branches, products (tanpa harga modal), product_costs_OWNER_ONLY, customers, inventory_current, transactions_history, transaction_details_history, discount_rules_by_customer_type, discount_limit_by_category | Impor ke database sebagai data awal. Urutan impor: branches → products → customers → inventory_current → transactions → transaction_details |
-| `dashboard_data/` | CSV hasil analisis + `dashboard_summary.json` | Backend membaca JSON/CSV lalu menyajikan lewat endpoint dasbor; Frontend menampilkannya |
+| `dashboard_data/` | CSV hasil analisis (`restock_recommendation.csv`, `stock_risk_classification_comparison.csv`, `demand_forecast.csv`, dll.) + `dashboard_summary.json` | Backend membaca JSON/CSV lalu menyajikan lewat endpoint dasbor; Frontend menampilkannya |
 
 ## Aturan wajib
 1. `product_costs_OWNER_ONLY.csv` (harga modal) **hanya boleh diakses peran pemilik**; jangan kirim ke peran kasir / jangan masukkan ke endpoint publik.
@@ -333,7 +375,7 @@ ai_md = f"""# Kontrak Data: Data Science → Tim Gen AI
 | `inventory_current_for_answers.csv` | stok terkini (contoh; jawaban stok sebaiknya via API backend) |
 
 ## Catatan pemakaian
-0. Jumlah contoh per intent tidak sama persis (`intent_labels.csv`); kelas `lainnya` lebih sedikit. Periksa keseimbangan kelas dan tangani bila perlu (mis. bobot kelas / augmentasi) lalu catat di README.
+0. Jumlah contoh antar 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) sudah dibuat lebih seimbang (termasuk pengayaan `domain = out_of_domain` untuk uji *guardrails*). Tetap periksa keseimbangan kelas pada `split = train` dan sinkronkan nama 4 intent final dengan dokumen Project Plan bila diperlukan.
 1. **Gunakan kolom `split` apa adanya.** Test berisi template yang tidak pernah muncul di train/val (uji generalisasi). Jangan mengacak ulang sebelum evaluasi.
 2. Model intent harus **dilatih sendiri** (aturan Main Quest: bukan hanya memanggil API LLM / model siap pakai). Dataset ini hanya bahan latihan awal; sangat disarankan memperkaya dengan kalimat buatan tim agar tidak terlalu "bertemplate".
 3. Intent `lainnya` mencakup pertanyaan di luar konteks (`domain = out_of_domain`) → dasar uji penolakan sopan chatbot.
@@ -347,3 +389,9 @@ ai_md = f"""# Kontrak Data: Data Science → Tim Gen AI
 open(f"{FS}/KONTRAK_DATA_DS_KE_FULLSTACK.md", "w", encoding="utf-8").write(fs_md)
 open(f"{AI}/KONTRAK_DATA_DS_KE_GENAI.md", "w", encoding="utf-8").write(ai_md)
 print("kontrak data ditulis")
+
+# %%
+# Regenerate halaman utama dashboard HTML agar selalu sinkron dengan hasil analisis terbaru
+if os.path.exists("../tools/build_dashboard_html.py"):
+    import subprocess
+    subprocess.run([sys.executable, "../tools/build_dashboard_html.py"], check=True)

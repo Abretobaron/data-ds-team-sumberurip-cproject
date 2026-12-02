@@ -117,6 +117,7 @@ def norm_category(x):
     if s.startswith("spare") and "mobil" in s: return "Spare part mobil"
     if s == "aki": return "Aki"
     if "aksesor" in s: return "Aksesori kendaraan"
+    if "jasa" in s or "servis" in s: return "Jasa servis"
     if "lainnya" in s or "perlengkapan" in s: return "Perlengkapan otomotif lainnya"
     return np.nan
 
@@ -133,7 +134,7 @@ pr = raw["products"].copy()
 pr["category"] = pr.category.map(norm_category)
 for c in ["selling_price", "discount_percentage", "minimum_stock", "cost_price"]:
     pr[c] = pr[c].map(parse_number)
-log_step("products", "category", f"{raw['products'].category.nunique()} variasi penulisan kategori", len(pr), "dinormalisasi ke 8 kategori baku", "label konsisten diperlukan untuk agregasi per kategori")
+log_step("products", "category", f"{raw['products'].category.nunique()} variasi penulisan kategori", len(pr), "dinormalisasi ke 9 kategori baku", "label konsisten diperlukan untuk agregasi per kategori")
 n_text = int(raw["products"].selling_price.str.fullmatch(r"\d{1,3}(\.\d{3})+").sum() + raw["products"].discount_percentage.str.contains("%").sum())
 log_step("products", "selling_price / discount_percentage", "angka tersimpan sebagai teks ('192.000', '12%')", n_text, "diparse ke angka", "agar bisa dihitung")
 print("Kategori setelah dinormalisasi:", pr.category.nunique(), "| kategori tidak dikenali:", pr.category.isna().sum())
@@ -205,9 +206,21 @@ def fix_size(name, size):
     if r[b] >= 0.75: toks[b] = size
     return " ".join(toks)
 
+RESIDUAL_TYPOS = {
+    "EXAT ONR": "EXATO NR",
+    "EXATO ONR": "EXATO NR",
+    "Sarung Jko": "Sarung Jok",
+    "Reaknan": "Rekanan",
+}
+
+def fix_residual_typos(name):
+    for bad, good in RESIDUAL_TYPOS.items():
+        name = re.sub(rf"\b{re.escape(bad)}\b", good, name)
+    return name
+
 old = pr.product_name.copy()
 clean_product_name = build_name_cleaner(pr.product_name)
-pr["product_name"] = [fix_size(clean_product_name(n), s) for n, s in zip(pr.product_name, pr.size_spec)]
+pr["product_name"] = [fix_residual_typos(fix_size(clean_product_name(n), s)) for n, s in zip(pr.product_name, pr.size_spec)]
 changed = (pr.product_name != old).sum()
 print(f"{changed} nama produk dirapikan. Nama unik: {pr.product_name.is_unique}")
 display(pd.DataFrame({"sebelum": old[pr.product_name != old], "sesudah": pr.product_name[pr.product_name != old]}).head(8))
@@ -253,7 +266,7 @@ log_step("customers", "customer_type", "nilai kosong", miss.sum(), "diisi dari j
 
 clean_customer_name = build_name_cleaner(cu.customer_name)
 old = cu.customer_name.copy()
-cu["customer_name"] = [clean_customer_name(n) for n in cu.customer_name]
+cu["customer_name"] = [fix_residual_typos(clean_customer_name(n)) for n in cu.customer_name]
 log_step("customers", "customer_name", "variasi spasi/kapitalisasi/typo nama", (cu.customer_name != old).sum(), "dirapikan (spasi, kapitalisasi, typo token)", "nama konsisten (id pelanggan tetap menjadi kunci)")
 display(cu.head())
 

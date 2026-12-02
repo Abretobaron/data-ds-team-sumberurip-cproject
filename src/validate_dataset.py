@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Validasi dataset Sumber Urip (22 pemeriksaan). Dapat dipakai sebagai modul atau script.
+"""Validasi dataset Sumber Urip (27 pemeriksaan). Dapat dipakai sebagai modul atau script.
    python src/validate_dataset.py data/clean          -> memeriksa tabel bersih
 """
 import os, sys
@@ -47,8 +47,8 @@ def run_validation(folder, suffix="", verbose=True):
     check("13. ending_stock = initial + in - out", ok13.all(), f"tidak cocok={(~ok13).sum()}")
     check("14. stok tidak negatif", (iv2[["initial_stock", "ending_stock"]] >= 0).all().all())
     dd = pd.to_datetime(tx.transaction_date, errors="coerce")
-    inrange = dd.between("2026-08-01", "2026-10-31")
-    check("15. tanggal transaksi dalam periode 2026-08-01..2026-10-31", inrange.all(), f"di luar/invalid={(~inrange).sum()}")
+    inrange = dd.between("2026-01-01", "2026-10-31")
+    check("15. tanggal transaksi dalam periode 2026-01-01..2026-10-31", inrange.all(), f"di luar/invalid={(~inrange).sum()}")
     check("16. semua baris berlabel synthetic", (tx.data_source.str.lower().str.strip() == "synthetic").all() and (iv.data_source.str.lower().str.strip() == "synthetic").all())
     iv3 = iv2.sort_values(["branch_id", "product_id", "stock_date"]).copy()
     iv3["prev_end"] = iv3.groupby(["branch_id", "product_id"]).ending_stock.shift()
@@ -62,7 +62,7 @@ def run_validation(folder, suffix="", verbose=True):
     check("18. stock_out inventory = jumlah quantity detail transaksi", (chk.stock_out == chk.q_detail).all(), f"tidak cocok={(chk.stock_out != chk.q_detail).sum()}")
     check("19. harga satuan detail = harga jual master produk", (d.merge(pr[["product_id", "selling_price"]].assign(selling_price=lambda x: num(x.selling_price)), on="product_id", how="left")
           .pipe(lambda x: x.unit_price == x.selling_price)).all())
-    check("20. kategori produk hanya 8 nilai baku", pr.category.nunique() == 8, f"nilai unik={pr.category.nunique()}")
+    check("20. kategori produk hanya 9 nilai baku", pr.category.nunique() == 9, f"nilai unik={pr.category.nunique()}")
     check("21. customer_type hanya 4 nilai baku", tx.customer_type.notna().all() and set(tx.customer_type.unique()) <= {"umum", "rekanan", "keluarga", "pemerintah"})
     check("22. tidak ada nilai kosong pada kolom kunci", tx[["transaction_id", "transaction_date", "branch_id", "customer_type", "net_amount"]].notna().all().all() and
           dt[["detail_id", "transaction_id", "product_id", "quantity", "subtotal"]].notna().all().all())
