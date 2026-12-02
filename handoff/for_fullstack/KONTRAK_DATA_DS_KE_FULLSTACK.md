@@ -1,10 +1,10 @@
 # Kontrak Data: Data Science → Tim Full-stack
-**Status:** data SINTETIS (demonstrasi). Semua file memuat label `data_source = synthetic`. Jangan tampilkan sebagai data nyata Sumber Urip.
+**Status:** data SINTETIS (demonstrasi, periode **10 bulan Jan–Okt 2026**: 8569 transaksi, 446 item katalog termasuk 20 `Jasa servis`). Semua file memuat label `data_source = synthetic`. Jangan tampilkan sebagai data nyata Sumber Urip.
 
 ## Isi paket (`for_fullstack/`)
 | Folder | Isi | Cara pakai |
 |---|---|---|
-| `seed/` | branches, products (tanpa harga modal), product_costs_OWNER_ONLY, customers, inventory_current, transactions_history, transaction_details_history, discount_rules_by_customer_type, discount_limit_by_category | Impor ke database sebagai data awal. Urutan impor: branches → products → customers → inventory_current → transactions → transaction_details |
+| `seed/` | branches, products (tanpa harga modal, 446 item), product_costs_OWNER_ONLY, customers, inventory_current (1278 baris = 426 produk fisik × 3 cabang; `Jasa servis` non-stok), transactions_history, transaction_details_history, discount_rules_by_customer_type, discount_limit_by_category | Impor ke database sebagai data awal. Urutan impor: branches → products → customers → inventory_current → transactions → transaction_details |
 | `dashboard_data/` | CSV hasil analisis (`restock_recommendation.csv`, `stock_risk_classification_comparison.csv`, `demand_forecast.csv`, dll.) + `dashboard_summary.json` | Backend membaca JSON/CSV lalu menyajikan lewat endpoint dasbor; Frontend menampilkannya |
 
 ## Aturan wajib
