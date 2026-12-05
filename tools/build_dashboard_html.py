@@ -102,7 +102,8 @@ def main():
     # Model comparison (regresi + klasifikasi risiko stok)
     mcmp = pd.read_csv(os.path.join(ANALYSIS, "model_comparison.csv"))
     reg_models = [[str(r.model), round(float(r.WAPE_pct), 2)] for r in mcmp.itertuples()]
-    reg_max = int(math.ceil(max(m[1] for m in reg_models) / 10.0) * 10)
+    reg_step = 20
+    reg_max = int(math.ceil(max(m[1] for m in reg_models) / float(reg_step)) * reg_step)
     best_reg_model = str(mcmp.iloc[0]["model"])
 
     ccmp = pd.read_csv(os.path.join(ANALYSIS, "stock_risk_classification_comparison.csv"))
@@ -382,7 +383,7 @@ var CAT={json.dumps(CAT, ensure_ascii=False)};
 hbar("#cat",CAT.map(function(c){{return[c[0],c[1]]}}),{cat_max_jt},{cat_step_jt},jt,function(v){{return N(v,1)+" Jt"}});
 hbar("#mar",CAT.slice().sort(function(a,b){{return b[3]-a[3]}}).map(function(c){{return[c[0],c[3]]}}),{mar_max},{mar_step},pc,function(v){{return N(v,2)+"%"}});
 hbar("#cust",{json.dumps(cust_rows, ensure_ascii=False)},30,10,pc,function(v){{return N(v,2)+"%"}},"88px 1fr 56px");
-hbar("#models",{json.dumps(reg_models, ensure_ascii=False)},{reg_max},10,pc,function(v){{return N(v,2)+"%"}},"148px 1fr 54px");
+hbar("#models",{json.dumps(reg_models, ensure_ascii=False)},{reg_max},{reg_step},pc,function(v){{return N(v,2)+"%"}},"148px 1fr 54px");
 hbar("#clf_models",{json.dumps(clf_models[:3], ensure_ascii=False)},100,25,pc,function(v){{return N(v,1)+"%"}},"148px 1fr 48px");
 /* donut */
 var COL=["#ff8a2b","#ffa94d","#ffc978","#ffd166","#b7e36a","#3fd0c0","#7aa7ff","#b79ad6","#f472b6"],r=78,C=2*Math.PI*r,off=0,sg="",lg="";

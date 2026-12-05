@@ -179,6 +179,7 @@ footer{color:var(--mut);font-size:12px;padding:6px 6px 24px}
 
 <section class="g" id="alur"><div class="c c12"><h2>Alur Modul Analisis</h2><p class="sub">Lima notebook berurutan, hasilnya diserahkan ke tim lain</p>
 <div class="flow"><div><span class="ms">cloud_download</span><b>Gathering dan assessing</b>6 tabel mentah, 33 masalah data dicatat</div><div><span class="ms">cleaning_services</span><b>Cleaning</b>28 penanganan, lolos 27 pemeriksaan</div><div><span class="ms">query_stats</span><b>Analisis eksploratif</b>Omzet, margin, diskon, jasa servis, pola hari</div><div><span class="ms">trending_up</span><b>Prediksi &amp; Klasifikasi</b>4 model permintaan + 3 classifier risiko stok</div><div><span class="ms">handshake</span><b>Serah terima</b>Dataset untuk tim Full-Stack dan Gen AI</div></div></div></section>
+<footer>Analisis penjualan Kios Sumber Urip, Capstone Asah 2026 tim A26-CS188.</footer>
 </main></div>
 <div class="tip" id="tip"></div>
 <script>
@@ -192,7 +193,7 @@ var CAT=[["Oli", 2022.9, 33.9, 14.41], ["Ban mobil", 1117.5, 18.7, 13.38], ["Ban
 hbar("#cat",CAT.map(function(c){return[c[0],c[1]]}),2200,550,jt,function(v){return N(v,1)+" Jt"});
 hbar("#mar",CAT.slice().sort(function(a,b){return b[3]-a[3]}).map(function(c){return[c[0],c[3]]}),100,25,pc,function(v){return N(v,2)+"%"});
 hbar("#cust",[["Umum", 22.48], ["Pemerintah", 15.78], ["Keluarga", 13.38], ["Rekanan", 9.43]],30,10,pc,function(v){return N(v,2)+"%"},"88px 1fr 56px");
-hbar("#models",[["Rata-rata 4 minggu", 24.27], ["Linear Regression (lag + seri)", 24.74], ["Random Forest (lag + seri)", 28.57], ["Naive (minggu lalu)", 36.87]],40,10,pc,function(v){return N(v,2)+"%"},"148px 1fr 54px");
+hbar("#models",[["Rata-rata 4 minggu", 24.27], ["Linear Regression (lag + seri)", 24.74], ["Random Forest (lag + seri)", 28.57], ["Naive (minggu lalu)", 36.87]],40,20,pc,function(v){return N(v,2)+"%"},"148px 1fr 54px");
 hbar("#clf_models",[["Gradient Boosting (FE)", 71.2, 75.2], ["Random Forest (FE)", 70.3, 73.0], ["Logistic Regression (FE)", 54.4, 60.9]],100,25,pc,function(v){return N(v,1)+"%"},"148px 1fr 48px");
 /* donut */
 var COL=["#ff8a2b","#ffa94d","#ffc978","#ffd166","#b7e36a","#3fd0c0","#7aa7ff","#b79ad6","#f472b6"],r=78,C=2*Math.PI*r,off=0,sg="",lg="";

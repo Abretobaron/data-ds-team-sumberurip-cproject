@@ -11,7 +11,7 @@ except Exception:
 
 st.markdown(
     """<style>
-    .block-container{padding:0.5rem 1rem 0.5rem 1rem !important; max-width:1360px}
+    .block-container{padding-top:3.8rem !important; padding-left:1rem !important; padding-right:1rem !important; padding-bottom:0.6rem !important; max-width:1360px}
     iframe{border:0; border-radius:14px}
     </style>""",
     unsafe_allow_html=True,
@@ -23,7 +23,7 @@ if not HTML.exists():
     st.error("File assets/dashboard_sumber_urip.html tidak ditemukan. Jalankan `python tools/build_dashboard_html.py` terlebih dahulu.")
     st.stop()
 
-col_info, col_btn = st.columns([3, 1.3])
+col_info, col_btn = st.columns([3, 1.3], vertical_alignment="center")
 with col_info:
     st.caption("Ringkasan eksekutif (data simulasi referensi Bengkel Sumber Urip, 10 bulan Jan–Okt 2026). Gunakan menu kiri atau tombol di samping untuk filter & unduh data.")
 with col_btn:

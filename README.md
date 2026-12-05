@@ -49,7 +49,7 @@ Repositori ini berisi **seluruh alur kerja Data Science untuk UMKM Bengkel & Tok
 ---
 
 ## 4. Dashboard Streamlit (Online & Lokal)
-- **URL Deploy (Streamlit Community Cloud):** https://datadashboard-nmvwhpttkgbgzm6zza8a4c.streamlit.app/
+- **URL Deploy (Streamlit Community Cloud):** https://sumber-urip-umkm-dashboard.streamlit.app/
 - Halaman utama (`app.py`) menampilkan ringkasan visual HTML (`assets/dashboard_sumber_urip.html`) dan tautan ke halaman eksplorasi interaktif (`pages/1_Eksplorasi_Interaktif.py`) dengan filter tanggal/cabang/kategori/pelanggan, unggah CSV tervalidasi, unduh rekomendasi restock, serta opsi koneksi PostgreSQL (`DATABASE_URL`).
 - Panduan lengkap deploy, penyematan *iframe* untuk web FS, dan pengujian dashboard ada di [`dashboard/README_DASHBOARD.md`](dashboard/README_DASHBOARD.md).
 

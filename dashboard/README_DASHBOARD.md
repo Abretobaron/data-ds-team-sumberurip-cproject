@@ -40,12 +40,12 @@ Navigasi sidebar diatur lewat `st.navigation` di `app.py` (mendukung `?embed=tru
 ## Deploy Gratis (Streamlit Community Cloud)
 1. Push isi folder `Data_Dashboard/` ke GitHub. Pastikan `data/clean/`, `data/analysis/`, dan `assets/dashboard_sumber_urip.html` ikut ter-push (dan `_kunci_jawaban/` tetap di-`.gitignore`).
 2. Di [share.streamlit.io](https://share.streamlit.io), pilih repositori Anda, set **Main file path** = `app.py`, dan pastikan `requirements.txt` berada di root repositori (saat ini berisi `streamlit`, `pandas`, `numpy`, `psycopg2-binary`).
-3. Salin URL aplikasi, misalnya: `https://datadashboard-nmvwhpttkgbgzm6zza8a4c.streamlit.app/`.
+3. Salin URL aplikasi, misalnya: `https://sumber-urip-umkm-dashboard.streamlit.app/`.
 
 ## Menyematkan di Aplikasi Web Tim Full-Stack
 Tambahkan `?embed=true` pada URL lalu sematkan menggunakan `iframe` di halaman dasbor pemilik:
 ```html
-<iframe src="https://datadashboard-nmvwhpttkgbgzm6zza8a4c.streamlit.app/?embed=true" style="width:100%;height:900px;border:0"></iframe>
+<iframe src="https://sumber-urip-umkm-dashboard.streamlit.app/?embed=true" style="width:100%;height:900px;border:0"></iframe>
 ```
 Alternatif tanpa *iframe*: backend membaca [`handoff/for_fullstack/dashboard_data/dashboard_summary.json`](../handoff/for_fullstack/dashboard_data/dashboard_summary.json) beserta CSV di `dashboard_data/`, lalu Frontend menampilkan grafiknya sendiri.
 > **Catatan layanan gratis:** Streamlit Community Cloud dapat masuk mode *sleep* bila lama tidak dibuka (pemuatan awal sedikit lebih lambat); siapkan indikator *loading* / pesan cadangan yang jelas di aplikasi web.
