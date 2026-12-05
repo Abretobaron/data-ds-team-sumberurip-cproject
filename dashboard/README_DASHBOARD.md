@@ -21,8 +21,9 @@ python tools/build_dashboard_html.py
 ```
 
 ## Arsitektur Halaman & Fitur
-1. **Halaman Utama (`app.py`):** menampilkan ringkasan visual interaktif dari [`assets/dashboard_sumber_urip.html`](../assets/dashboard_sumber_urip.html) (periode 10 bulan Jan–Okt 2026) beserta tautan langsung menuju halaman eksplorasi interaktif.
-2. **Halaman Eksplorasi Interaktif (`pages/1_Eksplorasi_Interaktif.py`):**
+Navigasi sidebar diatur lewat `st.navigation` di `app.py` (mendukung `?embed=true` untuk melipat sidebar otomatis saat disematkan di web FS):
+1. **Dashboard Utama (`pages/0_Ringkasan_Utama.py`):** menampilkan ringkasan visual interaktif dari [`assets/dashboard_sumber_urip.html`](../assets/dashboard_sumber_urip.html) (periode 10 bulan Jan–Okt 2026, navigasi bagian *smooth scroll* anti-reset di dalam iframe) beserta tombol menuju halaman eksplorasi interaktif.
+2. **Eksplorasi Interaktif (`pages/1_Eksplorasi_Interaktif.py`):**
    - **Sumber data:**
      - **Data bawaan (hasil pipeline):** membaca `data/clean/` dan `data/analysis/`.
      - **Unggah file CSV:** menerima `transactions.csv` + `transaction_details.csv` (skema sama dengan `data/clean/`), memvalidasi kolom, duplikasi ID, format tanggal `YYYY-MM-DD`, nilai numerik, dan integritas `transaction_id`, lalu menampilkan pesan error bila format salah.

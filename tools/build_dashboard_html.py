@@ -123,8 +123,8 @@ def main():
     ]
     cat_max_jt = int(math.ceil(max(c[1] for c in CAT) / 200.0) * 200)
     cat_step_jt = max(100, cat_max_jt // 4)
-    mar_max = int(math.ceil(max(c[3] for c in CAT) / 10.0) * 10)
-    mar_step = max(10, mar_max // 4)
+    mar_step = 25 if max(c[3] for c in CAT) > 60 else (20 if max(c[3] for c in CAT) > 40 else 10)
+    mar_max = int(math.ceil(max(c[3] for c in CAT) / float(mar_step)) * mar_step)
     top_cat = cat_m.iloc[0]
     sec_cat = cat_m.iloc[1]
     best_mar = mbc.iloc[0]
@@ -204,11 +204,15 @@ body::before{{content:"";position:fixed;inset:0;z-index:-1;background:radial-gra
 .app{{display:grid;grid-template-columns:76px 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:20px}}
 .g,nav,.c,.kpis,.chip-f{{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid var(--line);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 20px 44px rgba(0,0,0,.35)}}
 .g{{background:none;border:0;box-shadow:none;backdrop-filter:none;display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:16px}}
-nav{{position:sticky;top:20px;align-self:start;height:calc(100vh - 40px);border-radius:26px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}}
+nav{{position:sticky;top:20px;z-index:50;align-self:start;height:calc(100vh - 40px);border-radius:26px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}}
+main{{position:relative;z-index:1;min-width:0}}
 nav .lg{{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#2a1405;margin-bottom:14px}}
-nav a{{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--mut);text-decoration:none;transition:.2s}}
+nav a{{position:relative;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--mut);text-decoration:none;transition:.2s;cursor:pointer}}
 nav a:hover,nav a.on{{background:rgba(255,255,255,.12);color:var(--acc2);box-shadow:inset 0 0 0 1px var(--line)}}
+nav a[data-label]::after{{content:attr(data-label);position:absolute;left:56px;top:50%;transform:translateY(-50%) translateX(-4px);background:#1b1210;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:11.5px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,.45)}}
+nav a[data-label]:hover::after{{opacity:1;transform:translateY(-50%) translateX(0)}}
 nav a:focus-visible,.btn:focus-visible{{outline:2px solid var(--acc2);outline-offset:2px}}
+section[id]{{scroll-margin-top:16px}}
 header{{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:4px 4px 18px}}
 h1{{font-size:clamp(22px,3vw,30px);font-weight:600;margin:0;letter-spacing:-.01em;line-height:1.15}}
 header p{{margin:4px 0 0;color:var(--mut);font-size:13px}}
@@ -242,11 +246,11 @@ h2{{font-size:14.5px;font-weight:600;margin:0 0 3px;line-height:1.35}}
 .kpis b{{display:block;font-size:clamp(16px,1.9vw,23px);font-weight:300;line-height:1.1}}.kpis span.l{{font-size:10.5px;color:var(--mut)}}
 .big{{font-size:36px;font-weight:300;line-height:1.1}}
 .bar{{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}}.bar i{{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2))}}
-.hb{{display:grid;grid-template-columns:138px 1fr 74px;gap:10px;align-items:center;font-size:12px;padding:4px 0}}
+.hb{{display:grid;grid-template-columns:156px 1fr 74px;gap:10px;align-items:center;font-size:12px;padding:4px 0}}
 .hb .t{{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100% / var(--n)))}}
 .hb .t i{{position:absolute;left:0;top:3px;height:12px;border-radius:0 7px 7px 0;background:linear-gradient(90deg,var(--acc),var(--acc2))}}
 .hb .v{{text-align:right;font-variant-numeric:tabular-nums}}
-.ax{{display:grid;grid-template-columns:138px 1fr 74px;gap:10px;font-size:10.5px;color:var(--mut)}}
+.ax{{display:grid;grid-template-columns:156px 1fr 74px;gap:10px;font-size:10.5px;color:var(--mut)}}
 .ax>div{{position:relative;height:16px}}.ax>div span{{position:absolute;transform:translateX(-50%);top:2px;white-space:nowrap}}.ax>div span:first-child{{transform:none}}
 svg text{{fill:var(--mut);font-size:10px;font-family:inherit}}
 .lgd{{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}}.lgd i{{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}}
@@ -267,7 +271,7 @@ th{{font-weight:400;color:var(--mut);text-align:left;font-size:11.5px;padding:6p
 .flow{{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}}.flow div{{border:1px solid var(--line);border-radius:18px;padding:14px;font-size:12px;color:var(--mut);background:rgba(255,255,255,.05)}}.flow .ms{{color:var(--acc2);margin-bottom:6px;display:block}}.flow b{{display:block;color:var(--tx);font-weight:600;font-size:13px}}
 .tip{{position:fixed;pointer-events:none;background:#1b1210;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;opacity:0;transition:opacity .12s;z-index:9;max-width:240px}}
 footer{{color:var(--mut);font-size:12px;padding:6px 6px 24px}}
-@media(max-width:960px){{.app{{grid-template-columns:1fr;padding:14px 14px 92px}}nav{{position:fixed;top:auto;left:12px;right:12px;bottom:12px;height:auto;flex-direction:row;justify-content:space-around;padding:8px;z-index:8;border-radius:22px}}nav .lg{{display:none}}
+@media(max-width:960px){{.app{{grid-template-columns:1fr;padding:14px 14px 92px}}nav{{position:fixed;top:auto;left:12px;right:12px;bottom:12px;height:auto;flex-direction:row;justify-content:space-around;padding:8px;z-index:8;border-radius:22px}}nav .lg,nav a[data-label]::after{{display:none}}
 .c4,.c5,.c6,.c7,.c8,.stack{{grid-column:span 12}}.hero{{grid-template-columns:1fr;padding-bottom:20px}}.kpis{{position:static;grid-template-columns:repeat(2,1fr)}}.flow{{grid-template-columns:repeat(2,1fr)}}.sts{{grid-template-columns:repeat(2,1fr)}}header{{flex-direction:column;align-items:flex-start}}.hb,.ax{{grid-template-columns:104px 1fr 66px}}.dn{{grid-template-columns:1fr}}}}
 @media(prefers-reduced-motion:reduce){{*.animation{{animation:none!important}}html{{scroll-behavior:auto}}}}
 </style>
@@ -276,23 +280,23 @@ footer{{color:var(--mut);font-size:12px;padding:6px 6px 24px}}
 <div class="app">
 <nav aria-label="Navigasi bagian">
 <span class="lg"><span class="ms">two_wheeler</span></span>
-<a href="#ringkasan" class="on" aria-label="Ringkasan"><span class="ms">dashboard</span></a>
-<a href="#prediksi" aria-label="Prediksi dan klasifikasi"><span class="ms">show_chart</span></a>
-<a href="#penjualan" aria-label="Penjualan"><span class="ms">bar_chart</span></a>
-<a href="#stok" aria-label="Stok dan restock"><span class="ms">inventory_2</span></a>
-<a href="#produk" aria-label="Produk"><span class="ms">tire_repair</span></a>
-<a href="#alur" aria-label="Alur modul"><span class="ms">account_tree</span></a>
+<a href="#ringkasan" data-target="ringkasan" data-label="Ringkasan" title="Ringkasan" class="on" aria-label="Ringkasan"><span class="ms">dashboard</span></a>
+<a href="#prediksi" data-target="prediksi" data-label="Prediksi &amp; Risiko" title="Prediksi dan klasifikasi" aria-label="Prediksi dan klasifikasi"><span class="ms">show_chart</span></a>
+<a href="#penjualan" data-target="penjualan" data-label="Penjualan &amp; Margin" title="Penjualan dan margin" aria-label="Penjualan"><span class="ms">bar_chart</span></a>
+<a href="#stok" data-target="stok" data-label="Stok &amp; Restock" title="Stok dan restock" aria-label="Stok dan restock"><span class="ms">inventory_2</span></a>
+<a href="#produk" data-target="produk" data-label="Produk &amp; ABC" title="Produk dan kelas ABC" aria-label="Produk"><span class="ms">tire_repair</span></a>
+<a href="#alur" data-target="alur" data-label="Alur Modul" title="Alur modul analisis" aria-label="Alur modul"><span class="ms">account_tree</span></a>
 </nav>
 <main>
 <header><div><h1>Analitik Penjualan Suku Cadang &amp; Jasa Servis</h1><p>Studi kasus Bengkel Sumber Urip, tiga cabang: Padang Kerta, Jalan Nenas, Paye</p></div>
-<span class="pill"><span class="ms">calendar_month</span>{per_short}</span></header>
+<span class="pill"><span class="ms">calendar_month</span>{per_short} · Data simulasi</span></header>
 
 <section class="g" id="ringkasan">
 <div class="c c8 hero">
 <div><span class="eyebrow"><span class="ms" style="font-size:15px">verified</span>Capstone Asah 2026</span>
 <h2>Dari nota bengkel ke <b>keputusan stok</b></h2>
 <p>Membaca omzet, margin, jasa servis, dan risiko stok habis untuk menentukan barang yang harus dipesan lebih dulu.</p>
-<a class="btn" href="#penjualan">Lihat temuan<span class="ms" style="font-size:18px">arrow_forward</span></a></div>
+<a class="btn" href="#penjualan" data-target="penjualan">Lihat temuan<span class="ms" style="font-size:18px">arrow_forward</span></a></div>
 <div class="stage"><span class="glow"></span>
 <svg viewBox="0 0 320 190" role="img" aria-label="Ilustrasi sepeda motor">
 <defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#ff8a2b"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs>
@@ -328,7 +332,8 @@ footer{{color:var(--mut);font-size:12px;padding:6px 6px 24px}}
 <p class="note"><b>Prediksi:</b> {fc_note}</p></div>
 <div class="c c4"><h2>Kesalahan Prediksi per Model Permintaan</h2><p class="sub">Metrik WAPE (%), makin kecil makin baik</p><div id="models"></div><p class="src">Model terbaik: {best_reg_model}</p>
 <p class="note"><b>Klasifikasi Risiko Stok (3 Kelas):</b> {best_clf["model"]} (Feature Engineering) mencapai <b>Macro-F1 {fmt_id(float(best_clf["macro_f1"]) * 100, 1)}%</b> &amp; <b>Akurasi {fmt_id(float(best_clf["accuracy"]) * 100, 1)}%</b> pada unseen test data.</p>
-<div id="clf_models" style="margin-top:10px"></div></div>
+<p class="sub" style="margin:10px 0 4px">Perbandingan Macro-F1 (%) klasifikasi risiko stok (FE)</p>
+<div id="clf_models"></div></div>
 </section>
 
 <section class="g" id="penjualan">
@@ -377,8 +382,8 @@ var CAT={json.dumps(CAT, ensure_ascii=False)};
 hbar("#cat",CAT.map(function(c){{return[c[0],c[1]]}}),{cat_max_jt},{cat_step_jt},jt,function(v){{return N(v,1)+" Jt"}});
 hbar("#mar",CAT.slice().sort(function(a,b){{return b[3]-a[3]}}).map(function(c){{return[c[0],c[3]]}}),{mar_max},{mar_step},pc,function(v){{return N(v,2)+"%"}});
 hbar("#cust",{json.dumps(cust_rows, ensure_ascii=False)},30,10,pc,function(v){{return N(v,2)+"%"}},"88px 1fr 56px");
-hbar("#models",{json.dumps(reg_models, ensure_ascii=False)},{reg_max},10,pc,function(v){{return N(v,2)+"%"}},"128px 1fr 54px");
-hbar("#clf_models",{json.dumps(clf_models[:3], ensure_ascii=False)},100,25,pc,function(v){{return N(v,1)+"%"}},"128px 1fr 48px");
+hbar("#models",{json.dumps(reg_models, ensure_ascii=False)},{reg_max},10,pc,function(v){{return N(v,2)+"%"}},"148px 1fr 54px");
+hbar("#clf_models",{json.dumps(clf_models[:3], ensure_ascii=False)},100,25,pc,function(v){{return N(v,1)+"%"}},"148px 1fr 48px");
 /* donut */
 var COL=["#ff8a2b","#ffa94d","#ffc978","#ffd166","#b7e36a","#3fd0c0","#7aa7ff","#b79ad6","#f472b6"],r=78,C=2*Math.PI*r,off=0,sg="",lg="";
 CAT.forEach(function(c,i){{var l=C*c[2]/100;sg+='<circle cx="100" cy="100" r="'+r+'" stroke="'+COL[i%COL.length]+'" stroke-dasharray="0 '+C+'" stroke-dashoffset="'+(-off)+'" data-l="'+l+'" data-c="'+C+'" data-t="'+c[0]+': '+N(c[2],1)+'% dari omzet"></circle>';off+=l;lg+='<div><span><i style="background:'+COL[i%COL.length]+'"></i>'+c[0]+'</span><b style="color:var(--tx);font-weight:600">'+N(c[2],1)+'%</b></div>'}});
@@ -416,7 +421,9 @@ $("#top").innerHTML={json.dumps(top5_rows, ensure_ascii=False)}.map(function(p){
 hbar("#mv",{json.dumps(mv_rows)},{mv_max},50,function(v){{return N(v)}},function(v){{return N(v)+" produk"}},"92px 1fr 70px");
 /* tooltip + nav */
 var tp=$("#tip");document.addEventListener("mousemove",function(e){{var t=e.target.closest&&e.target.closest("[data-t]");if(t){{tp.textContent=t.getAttribute("data-t");tp.style.left=Math.min(e.clientX+14,innerWidth-250)+"px";tp.style.top=(e.clientY+14)+"px";tp.style.opacity=1}}else tp.style.opacity=0}});
-var nv=document.querySelectorAll("nav a");if("IntersectionObserver"in window){{var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting)nv.forEach(function(a){{a.classList.toggle("on",a.getAttribute("href")=="#"+e.target.id)}})}})}},{{rootMargin:"-30% 0px -60% 0px"}});document.querySelectorAll("section[id]").forEach(function(s){{io.observe(s)}})}}
+var nv=document.querySelectorAll("nav a");
+document.querySelectorAll("[data-target]").forEach(function(a){{a.addEventListener("click",function(e){{e.preventDefault();var id=a.getAttribute("data-target"),el=document.getElementById(id);if(el){{el.scrollIntoView({{behavior:"smooth",block:"start"}});nv.forEach(function(x){{x.classList.toggle("on",x.getAttribute("data-target")===id)}})}}}})}});
+if("IntersectionObserver"in window){{var io=new IntersectionObserver(function(es){{es.forEach(function(e){{if(e.isIntersecting)nv.forEach(function(a){{a.classList.toggle("on",a.getAttribute("data-target")===e.target.id)}})}})}},{{rootMargin:"-30% 0px -60% 0px"}});document.querySelectorAll("section[id]").forEach(function(s){{io.observe(s)}})}}
 }})();
 </script>
 </body>

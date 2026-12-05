@@ -10,7 +10,10 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEAN, ANALYSIS = ROOT / "data" / "clean", ROOT / "data" / "analysis"
-st.set_page_config(page_title="Dashboard Sumber Urip", page_icon=":material/two_wheeler:", layout="wide")
+try:
+    st.set_page_config(page_title="Dashboard Sumber Urip", page_icon=":material/two_wheeler:", layout="wide")
+except Exception:
+    pass
 
 rp = lambda x: "Rp " + f"{x:,.0f}".replace(",", ".")
 REQ_TX = ["transaction_id", "transaction_date", "branch_id", "customer_type"]
@@ -80,8 +83,8 @@ def build_fact(tx, dt, pr, br):
 
 
 # ------------------------------------------------------------------ grafik (aturan sumbu & pelabelan)
-SUMBER = "Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga 31 Okt 2026"
 _BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+SUMBER = "Sumber: dataset penjualan studi kasus Bengkel Sumber Urip"
 _ABBR = ("datum.value >= 1e9 ? replace(format(datum.value/1e9, '.1~f'), '.', ',') + ' M' : datum.value >= 1e6 ? format(datum.value/1e6, '.0f') + ' Jt' : "
          "datum.value >= 1e3 ? format(datum.value/1e3, '.0f') + ' rb' : datum.value")
 _RIBU = "replace(format(datum.value, ',.0f'), ',', '.')"
@@ -98,15 +101,15 @@ def ch_bar(data, judul, ylabel, persen=False, urut=False):
         df = pd.DataFrame({"kategori": s_.index.astype(str), "nilai": s_.values})
         horiz = (len(df) > 5 or df.kategori.str.len().max() > 11) and not urut
         expr = "datum.value + '%'" if persen else _ABBR
-        val = alt.Axis(title=ylabel, labelExpr=expr)
+        val = alt.Axis(title=ylabel, labelExpr=expr, tickCount=6)
         ttip = [alt.Tooltip("kategori:N", title="Kategori"), alt.Tooltip("nilai:Q", title=ylabel, format=",.2f" if persen else ",.0f")]
         if horiz:
             ch = alt.Chart(df).mark_bar(color="#ff8a2b").encode(x=alt.X("nilai:Q", scale=alt.Scale(zero=True), axis=val),
-                                                               y=alt.Y("kategori:N", sort="-x", title=None, axis=alt.Axis(labelLimit=240)), tooltip=ttip)
-            ch = ch.properties(height=max(120, 34 * len(df) + 50))
+                                                               y=alt.Y("kategori:N", sort="-x", title=None, axis=alt.Axis(labelLimit=240, labelOverlap=False)), tooltip=ttip)
+            ch = ch.properties(height=max(185, 38 * len(df) + 70))
         else:
             order = list(df.kategori) if urut else "-y"
-            ch = alt.Chart(df).mark_bar(color="#ff8a2b").encode(x=alt.X("kategori:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=120)),
+            ch = alt.Chart(df).mark_bar(color="#ff8a2b").encode(x=alt.X("kategori:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=120, labelOverlap=False)),
                                                                y=alt.Y("nilai:Q", scale=alt.Scale(zero=True), axis=val), tooltip=ttip)
             ch = ch.properties(height=280)
         ch = ch.properties(title=alt.TitleParams(judul, anchor="start", fontSize=14))
@@ -123,7 +126,11 @@ def ch_line(wide, judul, ylabel, zero=True, unit=False):
         long = d.reset_index(); long.columns = ["tanggal"] + [str(c) for c in d.columns]
         long = long.melt("tanggal", var_name="seri", value_name="nilai").dropna()
         ticks = [int(t.value // 10 ** 6) for t in d.index]
-        enc = dict(x=alt.X("tanggal:T", title="Awal minggu (tanggal)", axis=alt.Axis(values=ticks, labelAngle=0, labelExpr=_TGL)),
+        step = 4 if len(ticks) > 32 else (2 if len(ticks) > 18 else 1)
+        ticks_show = ticks[::step]
+        if ticks and ticks[-1] not in ticks_show and (len(ticks) - 1) % step >= max(1, step // 2):
+            ticks_show.append(ticks[-1])
+        enc = dict(x=alt.X("tanggal:T", title="Awal minggu (tanggal)", axis=alt.Axis(values=ticks_show, labelAngle=0, labelOverlap="greedy", labelFlush=True, labelExpr=_TGL)),
                    y=alt.Y("nilai:Q", title=ylabel, scale=alt.Scale(zero=zero), axis=alt.Axis(labelExpr=_RIBU if unit else _ABBR)),
                    tooltip=["tanggal:T", "seri:N", alt.Tooltip("nilai:Q", format=",.0f")])
         if d.shape[1] > 1:
@@ -213,6 +220,7 @@ if f.empty:
     st.stop()
 
 PER = f"{tgl(f.transaction_date.min())}–{tgl(f.transaction_date.max())} {f.transaction_date.max().year}"
+SUMBER = f"Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga {tgl(f.transaction_date.max())} {f.transaction_date.max().year}"
 tab_ring, tab_prod, tab_disk, tab_stok, tab_pred, tab_info = st.tabs(["Ringkasan", "Produk & Kategori", "Diskon & Margin", "Stok & Restock", "Prediksi", "Tentang Data"])
 
 # ------------------------------------------------------------------ tab 1: ringkasan
@@ -250,26 +258,29 @@ with tab_prod:
     cat["share_%"] = (cat.omzet_bersih / cat.omzet_bersih.sum() * 100).round(1)
     colA, colB = st.columns([2, 3])
     with colA:
-        st.dataframe(cat)
+        st.dataframe(cat, use_container_width=True)
     with colB:
         ch_bar(cat.omzet_bersih, f"Omzet Bersih per Kategori ({PER})", "Omzet bersih (Rupiah)")
     st.subheader("Produk teratas")
-    n_top = st.sidebar.selectbox("Jumlah produk teratas", [5, 10, 20, 50], index=1)
-    ukuran = st.selectbox("Urutkan berdasarkan", ["omzet_bersih", "unit_terjual"])
+    col_u1, col_u2 = st.columns([2, 1])
+    with col_u1:
+        ukuran = st.selectbox("Urutkan berdasarkan", ["omzet_bersih", "unit_terjual"])
+    with col_u2:
+        n_top = st.selectbox("Jumlah produk teratas", [5, 10, 20, 50], index=1)
     top = f.groupby(["product_id", "product_name", "category"]).agg(unit_terjual=("quantity", "sum"), omzet_bersih=("subtotal", "sum")).reset_index().sort_values(ukuran, ascending=False).head(int(n_top))
-    st.dataframe(top)
+    st.dataframe(top, use_container_width=True, hide_index=True)
     mv = load_analysis("product_movement")
     if not mv.empty and not using_upload:
         st.subheader("Fast-moving / slow-moving & kelas ABC (seluruh periode)")
         pick = st.selectbox("Tampilkan pergerakan", ["fast-moving", "slow-moving", "medium"])
-        st.dataframe(mv[mv.pergerakan == pick][["product_id", "product_name", "category", "unit_terjual", "omzet_bersih", "kelas_abc"]].head(50))
+        st.dataframe(mv[mv.pergerakan == pick][["product_id", "product_name", "category", "unit_terjual", "omzet_bersih", "kelas_abc"]].head(50), use_container_width=True, hide_index=True)
 
 # ------------------------------------------------------------------ tab 3: diskon & margin
 with tab_disk:
     st.subheader("Diskon efektif (%) per jenis pelanggan × kategori")
     g = f.groupby(["customer_type", "category"]).agg(gross=("gross_line", "sum"), diskon=("discount", "sum")).reset_index()
-    g["diskon_efektif_%"] = (g.diskon / g.gross * 100).round(2)
-    st.dataframe(g.pivot(index="category", columns="customer_type", values="diskon_efektif_%"))
+    g["diskon_efektif_%"] = (g.diskon / g.gross.replace(0, np.nan) * 100).fillna(0).round(2)
+    st.dataframe(g.pivot(index="category", columns="customer_type", values="diskon_efektif_%"), use_container_width=True)
     colA, colB = st.columns(2)
     with colA:
         st.subheader("Diskon efektif per jenis pelanggan")
@@ -300,14 +311,15 @@ with tab_stok:
         sb = st.multiselect("Cabang (stok)", b_opts, default=b_opts)
         ss = st.multiselect("Status", s_opts, default=["Habis", "Restock segera"])
         view = rec[rec.branch_name.isin(sb) & rec.status_restock.isin(ss)].copy()
-        if "risiko_stok" in view.columns:
-            badge = {"Kritis": "🔴 Kritis", "Waspada": "🟡 Waspada", "Aman": "🟢 Aman"}
-            view["risiko_stok"] = view["risiko_stok"].map(lambda x: badge.get(x, x))
+        badge = {"Kritis": "🔴 Kritis", "Waspada": "🟡 Waspada", "Aman": "🟢 Aman"}
+        for bcol in ("risiko_stok", "prediksi_risiko_periode_depan"):
+            if bcol in view.columns:
+                view[bcol] = view[bcol].map(lambda x: badge.get(x, x))
         cols_show = ["branch_name", "product_name", "category", "stok_sekarang", "minimum_stock", "rata2_permintaan_harian", "hari_cakupan_stok", "titik_pesan", "status_restock", "saran_jumlah_pesan"]
         for extra in ["risiko_stok", "prediksi_risiko_periode_depan", "prob_kritis_pct"]:
             if extra in view.columns:
                 cols_show.append(extra)
-        st.dataframe(view[cols_show])
+        st.dataframe(view[cols_show], use_container_width=True, hide_index=True)
         st.download_button("Unduh daftar restock (CSV)", data=view.to_csv(index=False).encode("utf-8"), file_name="restock_recommendation.csv", mime="text/csv")
         with st.expander("Cara menghitung rekomendasi"):
             st.write("Titik pesan = permintaan harian × lead time + stok pengaman (1,65 × simpangan baku × √lead time), minimal sama dengan stok minimum. "
@@ -327,15 +339,18 @@ with tab_pred:
             h, p = h[h.branch_name == pb], p[p.branch_name == pb]
         a = h.groupby("week_start").units.sum().rename("aktual"); q = p.groupby("week_start").forecast_units.sum().rename("prediksi")
         both = pd.concat([a, q], axis=1).sort_index()
-        both.index = pd.to_datetime(both.index)
-        ch_line(both, f"Permintaan Mingguan {pc}{' di ' + pb if pb != 'Semua cabang' else ' di Semua Cabang'}: Aktual dan Prediksi", "Permintaan (unit per minggu)", zero=False, unit=True)
+        if both.empty:
+            st.info("Belum ada data histori atau prediksi untuk kombinasi kategori dan cabang ini.")
+        else:
+            both.index = pd.to_datetime(both.index)
+            ch_line(both, f"Permintaan Mingguan {pc}{' di ' + pb if pb != 'Semua cabang' else ' di Semua Cabang'}: Aktual dan Prediksi", "Permintaan (unit per minggu)", zero=False, unit=True)
         st.subheader("Perbandingan model permintaan mingguan (data uji = 3 minggu terakhir)")
-        st.dataframe(mcmp)
+        st.dataframe(mcmp, use_container_width=True, hide_index=True)
         st.caption("Model terbaik dipilih berdasarkan MAE terkecil. Jika model sederhana menang, itu wajar untuk data pendek.")
         ccmp = load_analysis("stock_risk_classification_comparison")
         if not ccmp.empty:
             st.subheader("Perbandingan model klasifikasi risiko stok (3 kelas: Aman, Waspada, Kritis)")
-            st.dataframe(ccmp)
+            st.dataframe(ccmp, use_container_width=True, hide_index=True)
             st.caption("Dievaluasi pada unseen test period (t → t+1) tanpa data leakage; fitur rekayasa dibandingkan dengan fitur dasar.")
 
 # ------------------------------------------------------------------ tab 6: tentang data
@@ -344,7 +359,7 @@ with tab_info:
     st.write("Pipeline: **01** gathering & assessing → **02** cleaning → **03** analisis (EDA) → **04** prediksi & restock → **05** serah terima ke tim Full-stack & Gen AI.")
     ar, cl = load_analysis("assessing_report"), load_analysis("cleaning_log")
     if not ar.empty:
-        st.markdown("**Masalah data yang ditemukan (assessing)**"); st.dataframe(ar)
+        st.markdown("**Masalah data yang ditemukan (assessing)**"); st.dataframe(ar, use_container_width=True, hide_index=True)
     if not cl.empty:
-        st.markdown("**Penanganan yang dilakukan (cleaning log)**"); st.dataframe(cl)
+        st.markdown("**Penanganan yang dilakukan (cleaning log)**"); st.dataframe(cl, use_container_width=True, hide_index=True)
     st.markdown("**Keterbatasan**: periode data 10 bulan (Jan–Okt 2026, simulasi referensi buku Sumber Urip); belum ada data retur; waktu tunggu pemasok masih berupa asumsi. Perbarui dengan data transaksi terbaru dari buku Sumber Urip secara berkala.")

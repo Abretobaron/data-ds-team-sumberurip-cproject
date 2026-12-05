@@ -64,8 +64,9 @@ Data_Dashboard/
 ├── requirements.txt                 Dependensi minimum untuk dashboard Streamlit Cloud
 ├── requirements-notebook.txt        Dependensi lengkap untuk notebook & pipeline lokal
 ├── run_pipeline.py                  Menjalankan notebook 01–05 secara berurutan via Python
-├── app.py                           Halaman utama Streamlit (menampilkan dashboard HTML + tautan eksplorasi)
+├── app.py                           Router utama Streamlit (st.navigation: Dashboard Utama & Eksplorasi Interaktif)
 ├── pages/
+│   ├── 0_Ringkasan_Utama.py         Halaman Dashboard Utama (visual HTML ringkasan eksekutif)
 │   └── 1_Eksplorasi_Interaktif.py   Dashboard interaktif 6 tab (bawaan, unggah CSV, PostgreSQL live)
 ├── dashboard/
 │   └── README_DASHBOARD.md          Panduan jalankan lokal, deploy, embed iframe, dan smoke test
