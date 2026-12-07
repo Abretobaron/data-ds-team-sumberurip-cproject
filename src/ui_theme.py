@@ -86,12 +86,17 @@ h1, h2, h3, [data-testid="stHeadingWithActionElements"] {{
     box-shadow: none !important;
     color: #F8FAFC !important;
 }}
-[data-testid="stSidebar"] [data-testid="stDateInput"] [data-baseweb="input"],
-[data-testid="stSidebar"] [data-testid="stDateInput"] [data-baseweb="input"] > div,
-[data-testid="stSidebar"] [data-testid="stDateInput"] input {{
+[data-testid="stSidebar"] [data-baseweb="input"],
+[data-testid="stSidebar"] [data-baseweb="input"] > div,
+[data-testid="stSidebar"] [data-baseweb="input"] input {{
     background-color: #1E293B !important;
     border-color: #334155 !important;
     color: #F8FAFC !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+}}
+[data-testid="stSidebar"] [data-baseweb="input"] svg {{
+    fill: #94A3B8 !important;
+    color: #94A3B8 !important;
 }}
 [data-testid="stSidebar"] [data-baseweb="tag"] {{
     background-color: #2563EB !important;
