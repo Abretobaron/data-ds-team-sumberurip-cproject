@@ -26,89 +26,98 @@ h1, h2, h3, [data-testid="stHeadingWithActionElements"] {{
 }}
 
 /* Sidebar Dark Slate Shell (#0F172A) serasi dengan web tim FS */
-[data-testid="stSidebar"] {{
+section[data-testid="stSidebar"] {{
     background-color: #0F172A !important;
     border-right: 1px solid #1E293B;
 }}
-[data-testid="stSidebar"] * {{
-    color: #E2E8F0;
-}}
-[data-testid="stSidebar"] h1,
-[data-testid="stSidebar"] h2,
-[data-testid="stSidebar"] h3 {{
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {{
     color: #F8FAFC !important;
 }}
-[data-testid="stSidebar"] .stCaption,
-[data-testid="stSidebar"] small {{
+section[data-testid="stSidebar"] label p,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span {{
+    color: #E2E8F0 !important;
+}}
+section[data-testid="stSidebar"] .stCaption,
+section[data-testid="stSidebar"] small {{
     color: #94A3B8 !important;
 }}
-[data-testid="stSidebarNavLink"] {{
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {{
     border-radius: 10px;
     margin: 2px 6px;
 }}
-[data-testid="stSidebarNavLink"]:hover,
-[data-testid="stSidebarNavLink"]:focus,
-[data-testid="stSidebarNavLink"]:active {{
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover,
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:focus,
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:active {{
     background-color: #1E293B !important;
     color: #FFFFFF !important;
 }}
-[data-testid="stSidebarNavLink"]:hover span,
-[data-testid="stSidebarNavLink"]:focus span,
-[data-testid="stSidebarNavLink"]:active span {{
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover span,
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:focus span,
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:active span {{
     color: #FFFFFF !important;
 }}
-[data-testid="stSidebarNavLink"][aria-current="page"] {{
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {{
     background-color: #1E293B !important;
     border: 1px solid #2563EB;
     box-shadow: inset 3px 0 0 #2563EB;
 }}
-[data-testid="stSidebarNavLink"][aria-current="page"] span {{
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span {{
     color: #FFFFFF !important;
     font-weight: 600 !important;
 }}
-[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{
     color: #60A5FA !important;
 }}
 
-/* Kontrol input di dalam sidebar gelap (tanpa menutupi tag pertama multiselect) */
-[data-testid="stSidebar"] [data-baseweb="select"] > div {{
+/* Kontrol input di dalam sidebar gelap (kompatibel localhost & Streamlit Cloud) */
+section[data-testid="stSidebar"] [data-baseweb="select"] > div {{
     background-color: #1E293B !important;
     border-color: #334155 !important;
     color: #F8FAFC !important;
 }}
-[data-testid="stSidebar"] [data-baseweb="select"] > div > div:first-child {{
+section[data-testid="stSidebar"] [data-baseweb="select"] > div > div:first-child {{
     padding-left: 8px !important;
     gap: 4px !important;
 }}
-[data-testid="stSidebar"] [data-baseweb="select"] input {{
+section[data-testid="stSidebar"] [data-baseweb="select"] input {{
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
     color: #F8FAFC !important;
 }}
-[data-testid="stSidebar"] [data-baseweb="input"],
-[data-testid="stSidebar"] [data-baseweb="input"] > div,
-[data-testid="stSidebar"] [data-baseweb="input"] input {{
+section[data-testid="stSidebar"] [data-baseweb="select"] svg {{
+    fill: #94A3B8 !important;
+    color: #94A3B8 !important;
+}}
+section[data-testid="stSidebar"] [data-baseweb="input"],
+section[data-testid="stSidebar"] [data-baseweb="base-input"],
+section[data-testid="stSidebar"] [data-baseweb="input"] > div,
+section[data-testid="stSidebar"] [data-baseweb="input"] input,
+section[data-testid="stSidebar"] [data-baseweb="base-input"] input {{
     background-color: #1E293B !important;
     border-color: #334155 !important;
     color: #F8FAFC !important;
     -webkit-text-fill-color: #F8FAFC !important;
 }}
-[data-testid="stSidebar"] [data-baseweb="input"] svg {{
+section[data-testid="stSidebar"] [data-baseweb="input"] svg {{
     fill: #94A3B8 !important;
     color: #94A3B8 !important;
 }}
-[data-testid="stSidebar"] [data-baseweb="tag"] {{
+section[data-testid="stSidebar"] [data-baseweb="tag"] {{
     background-color: #2563EB !important;
     color: #FFFFFF !important;
     margin-left: 0 !important;
 }}
-[data-testid="stSidebar"] [data-baseweb="tag"] span,
-[data-testid="stSidebar"] [data-baseweb="tag"] svg {{
+section[data-testid="stSidebar"] [data-baseweb="tag"] span,
+section[data-testid="stSidebar"] [data-baseweb="tag"] svg {{
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
 }}
-[data-testid="stSidebar"] button[kind="secondary"] {{
+section[data-testid="stSidebar"] button[kind="secondary"] {{
     background-color: #1E293B !important;
     border: 1px solid #334155 !important;
     color: #F8FAFC !important;
