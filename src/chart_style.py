@@ -10,7 +10,7 @@ from matplotlib.ticker import FuncFormatter, MultipleLocator
 
 BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 SUMBER = "Sumber: dataset penjualan studi kasus Bengkel Sumber Urip (olah data penulis), data hingga 31 Okt 2026"
-PAL = ["#1F4E78", "#E8710A", "#2F855A", "#7C3AED"]
+PAL = ["#004AC6", "#F59E0B", "#047857", "#1E293B"]
 
 def rcparams():
     plt.rcParams.update({"figure.dpi": 100, "savefig.dpi": 160, "font.size": 9.5, "axes.titlesize": 11.5, "axes.labelsize": 9.5,

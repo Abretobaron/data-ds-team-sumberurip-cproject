@@ -4,16 +4,24 @@ Jalankan:  streamlit run dashboard/app.py
 Data bawaan dibaca dari data/clean dan data/analysis (hasil notebook 01-04). Data baru dapat diunggah lewat sidebar."""
 from pathlib import Path
 import os
+import sys
 import numpy as np
 import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.ui_theme import apply_theme
+
 CLEAN, ANALYSIS = ROOT / "data" / "clean", ROOT / "data" / "analysis"
 try:
     st.set_page_config(page_title="Dashboard Sumber Urip", page_icon=":material/two_wheeler:", layout="wide")
 except Exception:
     pass
+
+apply_theme(st, padding_top="3.2rem")
 
 rp = lambda x: "Rp " + f"{x:,.0f}".replace(",", ".")
 REQ_TX = ["transaction_id", "transaction_date", "branch_id", "customer_type"]
@@ -84,7 +92,6 @@ def build_fact(tx, dt, pr, br):
 
 # ------------------------------------------------------------------ grafik (aturan sumbu & pelabelan)
 _BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
-SUMBER = "Sumber: dataset penjualan studi kasus Bengkel Sumber Urip"
 _ABBR = ("datum.value >= 1e9 ? replace(format(datum.value/1e9, '.1~f'), '.', ',') + ' M' : datum.value >= 1e6 ? format(datum.value/1e6, '.0f') + ' Jt' : "
          "datum.value >= 1e3 ? format(datum.value/1e3, '.0f') + ' rb' : datum.value")
 _RIBU = "replace(format(datum.value, ',.0f'), ',', '.')"
@@ -104,19 +111,27 @@ def ch_bar(data, judul, ylabel, persen=False, urut=False):
         val = alt.Axis(title=ylabel, labelExpr=expr, tickCount=6)
         ttip = [alt.Tooltip("kategori:N", title="Kategori"), alt.Tooltip("nilai:Q", title=ylabel, format=",.2f" if persen else ",.0f")]
         if horiz:
-            ch = alt.Chart(df).mark_bar(color="#ff8a2b").encode(x=alt.X("nilai:Q", scale=alt.Scale(zero=True), axis=val),
-                                                               y=alt.Y("kategori:N", sort="-x", title=None, axis=alt.Axis(labelLimit=240, labelOverlap=False)), tooltip=ttip)
+            ch = alt.Chart(df).mark_bar(color="#004AC6", cornerRadiusEnd=4).encode(
+                x=alt.X("nilai:Q", scale=alt.Scale(zero=True), axis=val),
+                y=alt.Y("kategori:N", sort="-x", title=None, axis=alt.Axis(labelLimit=240, labelOverlap=False)),
+                tooltip=ttip,
+            )
             ch = ch.properties(height=max(185, 38 * len(df) + 70))
         else:
             order = list(df.kategori) if urut else "-y"
-            ch = alt.Chart(df).mark_bar(color="#ff8a2b").encode(x=alt.X("kategori:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=120, labelOverlap=False)),
-                                                               y=alt.Y("nilai:Q", scale=alt.Scale(zero=True), axis=val), tooltip=ttip)
+            ch = alt.Chart(df).mark_bar(color="#004AC6", cornerRadiusTopLeft=4, cornerRadiusTopRight=4).encode(
+                x=alt.X("kategori:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=120, labelOverlap=False)),
+                y=alt.Y("nilai:Q", scale=alt.Scale(zero=True), axis=val),
+                tooltip=ttip,
+            )
             ch = ch.properties(height=280)
-        ch = ch.properties(title=alt.TitleParams(judul, anchor="start", fontSize=14))
+        ch = ch.properties(
+            title=alt.TitleParams(judul, anchor="start", fontSize=14, offset=10),
+            padding={"top": 14, "left": 4, "right": 8, "bottom": 4},
+        )
         st.altair_chart(ch, use_container_width=True)
     except Exception:
         st.bar_chart(s_)
-    st.caption(SUMBER)
 
 def ch_line(wide, judul, ylabel, zero=True, unit=False):
     """Line chart: Y boleh tidak dari 0 (zero=False) selama rentang wajar; legenda hanya bila seri > 1; tanggal horizontal."""
@@ -134,16 +149,19 @@ def ch_line(wide, judul, ylabel, zero=True, unit=False):
                    y=alt.Y("nilai:Q", title=ylabel, scale=alt.Scale(zero=zero), axis=alt.Axis(labelExpr=_RIBU if unit else _ABBR)),
                    tooltip=["tanggal:T", "seri:N", alt.Tooltip("nilai:Q", format=",.0f")])
         if d.shape[1] > 1:
-            enc["color"] = alt.Color("seri:N", title=None, legend=alt.Legend(orient="top"))
+            enc["color"] = alt.Color("seri:N", title=None, scale=alt.Scale(range=["#004AC6", "#F59E0B", "#047857", "#1E293B"]), legend=alt.Legend(orient="top"))
             enc["strokeDash"] = alt.condition(alt.datum.seri == "prediksi", alt.value([6, 4]), alt.value([1, 0]))
-            ch = alt.Chart(long).mark_line(point=True).encode(**enc)
+            ch = alt.Chart(long).mark_line(point=True, strokeWidth=2.4).encode(**enc)
         else:
-            ch = alt.Chart(long).mark_line(point=True, color="#ff8a2b").encode(**enc)
-        ch = ch.properties(height=320, title=alt.TitleParams(judul, anchor="start", fontSize=14))
+            ch = alt.Chart(long).mark_line(point=True, color="#004AC6", strokeWidth=2.4).encode(**enc)
+        ch = ch.properties(
+            height=320,
+            title=alt.TitleParams(judul, anchor="start", fontSize=14, offset=10),
+            padding={"top": 14, "left": 4, "right": 8, "bottom": 4},
+        )
         st.altair_chart(ch, use_container_width=True)
     except Exception:
         st.line_chart(wide)
-    st.caption(SUMBER)
 
 # ------------------------------------------------------------------ sidebar: sumber data & filter
 st.title("Dashboard Penjualan dan Stok Kios Sumber Urip")
@@ -220,14 +238,13 @@ if f.empty:
     st.stop()
 
 PER = f"{tgl(f.transaction_date.min())}–{tgl(f.transaction_date.max())} {f.transaction_date.max().year}"
-SUMBER = f"Sumber: dataset penjualan studi kasus Bengkel Sumber Urip, data hingga {tgl(f.transaction_date.max())} {f.transaction_date.max().year}"
 tab_ring, tab_prod, tab_disk, tab_stok, tab_pred, tab_info = st.tabs(["Ringkasan", "Produk & Kategori", "Diskon & Margin", "Stok & Restock", "Prediksi", "Tentang Data"])
 
 # ------------------------------------------------------------------ tab 1: ringkasan
 with tab_ring:
     omzet, gross, disc, laba = f.subtotal.sum(), f.gross_line.sum(), f.discount.sum(), f.profit.sum()
     n_tx = f.transaction_id.nunique()
-    c1, c2, c3, c4, c5 = st.columns(5)
+    c1, c2, c3, c4, c5 = st.columns([1.45, 1.45, 0.85, 0.95, 0.95])
     c1.metric("Omzet bersih", rp(omzet))
     c2.metric("Laba kotor (sebelum fee)", rp(laba))
     c3.metric("Margin", f"{laba / omzet * 100:.1f}%" if omzet else "-")

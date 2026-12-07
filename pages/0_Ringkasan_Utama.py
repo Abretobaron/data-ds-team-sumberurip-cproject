@@ -1,23 +1,23 @@
 # -*- coding: utf-8 -*-
 """Halaman Ringkasan Utama: dashboard visual Analitik Penjualan Suku Cadang - Bengkel Sumber Urip."""
 from pathlib import Path
+import sys
 import streamlit as st
 import streamlit.components.v1 as components
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.ui_theme import apply_theme
 
 try:
     st.set_page_config(page_title="Dashboard Utama — Sumber Urip", page_icon=":material/two_wheeler:", layout="wide")
 except Exception:
     pass
 
-st.markdown(
-    """<style>
-    .block-container{padding-top:3.8rem !important; padding-left:1rem !important; padding-right:1rem !important; padding-bottom:0.6rem !important; max-width:1360px}
-    iframe{border:0; border-radius:14px}
-    </style>""",
-    unsafe_allow_html=True,
-)
+apply_theme(st, padding_top="3.8rem")
 
-ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "assets" / "dashboard_sumber_urip.html"
 if not HTML.exists():
     st.error("File assets/dashboard_sumber_urip.html tidak ditemukan. Jalankan `python tools/build_dashboard_html.py` terlebih dahulu.")
@@ -29,5 +29,5 @@ with col_info:
 with col_btn:
     st.page_link("pages/1_Eksplorasi_Interaktif.py", label="Buka Eksplorasi Interaktif (Filter & CSV)", icon=":material/bar_chart:", use_container_width=True)
 
-html = HTML.read_text(encoding="utf-8").replace('<html lang="id">', '<html lang="id" data-theme="dark">')
+html = HTML.read_text(encoding="utf-8")
 components.html(html, height=820, scrolling=True)

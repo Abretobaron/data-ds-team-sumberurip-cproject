@@ -81,7 +81,8 @@ Data_Dashboard/
 ├── notebooks/                       Notebook Jupyter 01–05 (.ipynb) hasil build_notebooks.py
 ├── src/
 │   ├── validate_dataset.py          27 pemeriksaan integritas skema, FK, matematika, dan periode
-│   └── chart_style.py               Standar visualisasi matplotlib
+│   ├── chart_style.py               Standar visualisasi matplotlib (palet Cobalt/Amber/Emerald FS)
+│   └── ui_theme.py                  Tema Hybrid Streamlit (Sidebar Dark Slate #0F172A + Workspace Terang)
 ├── tools/
 │   ├── extend_raw_data.py           Generator data mentah 10 bulan + 36 SKU buku + 20 Jasa servis
 │   ├── build_notebooks.py           Kompilasi nb_src/*.py → notebooks/*.ipynb
