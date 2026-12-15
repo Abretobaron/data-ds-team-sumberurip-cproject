@@ -1,7 +1,8 @@
 __pycache__/
 .ipynb_checkpoints/
 .env
+.streamlit/secrets.toml
 *.pyc
 .DS_Store
-# kunci jawaban latihan sebaiknya tidak ikut repositori publik:
+# kunci jawaban verifikasi internal tidak diunggah ke repositori:
 _kunci_jawaban/

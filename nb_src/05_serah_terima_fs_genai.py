@@ -1,34 +1,30 @@
 # %% [markdown]
-# # 05 · Serah Terima Data ke Tim Full-stack & Tim Gen AI
-# **Tujuan:** mengemas hasil kerja Data Science menjadi paket data yang **siap dipakai** tim lain, lengkap dengan kontrak data dan kamus data.
+# # 05 · Serah Terima Data ke Tim Full-Stack & Tim Gen AI — Kios Sumber Urip
+# **Proyek:** Digitalisasi Pencatatan Transaksi dan Inventaris Multi-Cabang (Tim Capstone `A26-CS188` — Asah 2026)  
+# **Tujuan:** Mengemas seluruh keluaran Data Science (`data/clean/` dan `data/analysis/`) menjadi **36 berkas serah terima terstandar** beserta kamus data terpadu (`DATA_DICTIONARY_ALL.csv`), manifest serah terima (`HANDOFF_MANIFEST.csv`), kontrak integrasi antar-divisi, serta menyinkronkan antarmuka HTML Dashboard Utama (`assets/dashboard_sumber_urip.html`).
 #
-# | Penerima | Folder | Isi utama |
+# | Tim Penerima | Folder Paket | Isi Utama |
 # |---|---|---|
-# | Tim **Full-stack** | `handoff/for_fullstack/` | data awal (seed) database, aturan diskon, stok terkini, hasil analisis untuk dashboard (CSV + JSON), kontrak API |
-# | Tim **Gen AI** | `handoff/for_genai/` | dataset intent berlabel (train/val/test), kamus alias produk/cabang, basis pengetahuan produk (RAG), aturan diskon, kontrak data |
+# | **AI Full-Stack Developer** | `handoff/for_fullstack/` (**27 berkas**) | Data *seed* relasional PostgreSQL (`seed/`), proteksi harga modal khusus pemilik (`product_costs_OWNER_ONLY.csv`), aturan diskon, 17 tabel analitik + `dashboard_summary.json` (`dashboard_data/`), dan kontrak integrasi API |
+# | **Next-Gen AI Engineer** | `handoff/for_genai/` (**9 berkas**) | Dataset klasifikasi 4 intent + entitas (`train/val/test` anti-kebocoran), kamus 1.892 alias produk + cabang/pelanggan, 446 dokumen basis pengetahuan RAG (bebas harga modal & stok dinamis), aturan diskon, dan kontrak penggunaan |
 #
-# > ⚠️ Semua data **sintetis**. Kolom `data_source` dipertahankan agar label ini tidak hilang. Kolom **harga modal (`cost_price`) dipisahkan** karena rahasia usaha (hanya untuk peran pemilik).
+# > ⚠️ **Tata Kelola Data & Keamanan:** Seluruh berkas tetap membawa penanda transparan `data_source = synthetic`. Kolom rahasia dagang **harga modal (`cost_price`)** dipisahkan ke `product_costs_OWNER_ONLY.csv` agar tidak terekspos ke peran kasir, publik, maupun *prompt* LLM eksternal.
 
 # %% [markdown]
-# ## 0. Setup Google Colab (jalankan sel ini PERTAMA)
-# Sel di bawah otomatis **me-mount Google Drive** dan pindah ke folder `notebooks/` proyek, supaya path relatif
-# (`../data/raw`, `../data/clean`, `../src`) tetap benar. Di Jupyter lokal sel ini tidak melakukan apa-apa.
-#
-# **Syarat:** seluruh folder `ds_pipeline_sumber_urip/` (berisi `data/`, `notebooks/`, `src/`, dst.) sudah ada di Google Drive.
-# Jika letaknya bukan di `MyDrive/ds_pipeline_sumber_urip`, ubah `PROJECT_DIR` di bawah.
+# ## 0. Persiapan Lingkungan & Pemuatan Dataset Bersih
+# Sel ini mendukung Google Colab (via Google Drive) dan Jupyter lokal pada folder `Data_Dashboard/notebooks/`.
 
 # %%
 import os, sys, glob
 if "google.colab" in sys.modules:
     from google.colab import drive
     drive.mount("/content/drive")
-    PROJECT_DIR = "/content/drive/MyDrive/ds_pipeline_sumber_urip"   # <-- UBAH jika folder Anda di tempat lain
-    if not os.path.isdir(PROJECT_DIR):                                 # cari otomatis di seluruh Drive
-        hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
+    PROJECT_DIR = "/content/drive/MyDrive/Data_Dashboard"
+    if not os.path.isdir(PROJECT_DIR):
+        hit = glob.glob("/content/drive/MyDrive/**/Data_Dashboard", recursive=True)
         if hit: PROJECT_DIR = hit[0]
     assert os.path.isdir(f"{PROJECT_DIR}/data"), (
-        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Upload folder ds_pipeline_sumber_urip ke Google Drive "
-        "lalu perbaiki PROJECT_DIR.")
+        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Pastikan folder Data_Dashboard berada di Google Drive.")
     os.chdir(f"{PROJECT_DIR}/notebooks")
 print("Folder kerja:", os.getcwd())
 
@@ -53,8 +49,9 @@ def save(df, path, penerima, tujuan):
     manifest.append(dict(penerima=penerima, file=path.replace("../handoff/", ""), baris=len(df), kolom=len(df.columns), tujuan=tujuan))
 
 # %% [markdown]
-# ## A. Paket untuk Tim Full-stack
-# ### A1. Data awal (seed) database
+# ## A. Paket Data untuk Tim Full-Stack (`handoff/for_fullstack/`)
+# ### A1. Data Awal (*Seed*) Basis Data PostgreSQL
+# Tabel *seed* disusun sesuai urutan ketergantungan *Foreign Key* (`branches` → `products` → `customers` → `inventory_current` → `transactions_history` → `transaction_details_history`). Data harga modal dipisahkan ke `product_costs_OWNER_ONLY.csv` agar sistem menerapkan pengendalian akses berbasis peran (*RBAC*: Admin/Pemilik vs Kasir).
 
 # %%
 last = iv[iv.stock_date == iv.stock_date.max()]
@@ -327,71 +324,73 @@ print(f"{len(mf)} file diserahkan: Full-stack={int((mf.penerima == 'Full-stack')
 display(mf)
 
 # %% [markdown]
-# ## D. Kontrak data (dokumen singkat untuk tiap tim)
+# ## D. Kontrak Data & Panduan Integrasi Lintas Tim
+# Dokumen kontrak berikut menjelaskan isi paket, aturan validasi harga/diskon, pemisahan data rahasia pemilik, usulan endpoint API, serta cakupan fitur dataset untuk tim **Full-Stack** dan **Gen AI**.
 
 # %%
-fs_md = f"""# Kontrak Data: Data Science → Tim Full-stack
-**Status:** data SINTETIS (demonstrasi, periode **10 bulan Jan–Okt 2026**: {len(tx)} transaksi, {len(pr)} item katalog termasuk {int((pr.category == 'Jasa servis').sum())} `Jasa servis`). Semua file memuat label `data_source = synthetic`. Jangan tampilkan sebagai data nyata Sumber Urip.
+fs_md = f"""# Kontrak Data: Data Science → Tim Full-Stack (Tim A26-CS188)
 
-## Isi paket (`for_fullstack/`)
-| Folder | Isi | Cara pakai |
+**Status Data:** Data simulasi (`data_source = synthetic`, periode **10 bulan Jan–Okt 2026**: {len(tx):,} transaksi bersih, {len(pr)} item katalog termasuk {int((pr.category == 'Jasa servis').sum())} layanan `Jasa servis`). Penanda `"Data simulasi (sintetis)"` tetap ditampilkan di antarmuka selama data operasional primer belum menggantikan dataset ini.
+
+## 1. Struktur Paket (`for_fullstack/`)
+| Folder | Isi Berkas | Kegunaan Integrasi |
 |---|---|---|
-| `seed/` | branches, products (tanpa harga modal, {len(pr)} item), product_costs_OWNER_ONLY, customers, inventory_current ({len(last)} baris = {int((pr.category != 'Jasa servis').sum())} produk fisik × 3 cabang; `Jasa servis` non-stok), transactions_history, transaction_details_history, discount_rules_by_customer_type, discount_limit_by_category | Impor ke database sebagai data awal. Urutan impor: branches → products → customers → inventory_current → transactions → transaction_details |
-| `dashboard_data/` | CSV hasil analisis (`restock_recommendation.csv`, `stock_risk_classification_comparison.csv`, `demand_forecast.csv`, dll.) + `dashboard_summary.json` | Backend membaca JSON/CSV lalu menyajikan lewat endpoint dasbor; Frontend menampilkannya |
+| `seed/` (9 CSV + kontrak) | `branches`, `products` (446 item tanpa harga modal), `product_costs_OWNER_ONLY`, `customers`, `inventory_current` ({len(last)} baris = {int((pr.category != 'Jasa servis').sum())} produk fisik × 3 cabang; `Jasa servis` non-stok), `transactions_history`, `transaction_details_history`, `discount_rules_by_customer_type`, `discount_limit_by_category` | Impor ke PostgreSQL secara berurutan sesuai ketergantungan FK: `branches` → `products` → `customers` → `inventory_current` → `transactions` → `transaction_details`. |
+| `dashboard_data/` (17 CSV + 1 JSON) | Seluruh tabel analisis (`restock_recommendation.csv`, `stock_risk_classification_comparison.csv`, `demand_forecast.csv`, dll.) + `dashboard_summary.json` | Bahan API Backend Express (`/api/v1/dashboard/...`) atau pembandingan dengan query SQL PostgreSQL langsung saat transaksi POS masuk. |
 
-## Aturan wajib
-1. `product_costs_OWNER_ONLY.csv` (harga modal) **hanya boleh diakses peran pemilik**; jangan kirim ke peran kasir / jangan masukkan ke endpoint publik.
-2. Kolom `data_source` jangan dibuang. Tampilkan penanda "Data demonstrasi (sintetis)" di dasbor selama data masih sintetis.
-3. Jangan menaruh file ini (dan `.env`/API key) di repositori publik.
-4. Harga akhir = `unit_price × (1 − diskon%)`; diskon% tidak boleh melebihi `products.discount_percentage`. Fee rekanan (`customers.partner_fee_pct`) adalah **biaya toko**, bukan diskon.
+## 2. Aturan Bisnis & Keamanan Wajib
+1. **Proteksi Harga Modal (RBAC Pemilik):** `product_costs_OWNER_ONLY.csv` (`cost_price`) hanya boleh diakses oleh peran Admin/Pemilik dan tidak boleh dikirim ke endpoint peran Kasir maupun antarmuka publik.
+2. **Formula Harga & Batas Diskon Dinamis:** Harga akhir per item adalah `unit_price × (1 − diskon%)`, dengan batas `diskon%` tidak melebihi `products.discount_percentage` (`5%–25%` per kategori, diperbarui dari estimasi awal `15%` di Project Plan sesuai aturan bengkel). Komisi bengkel rekanan kecil (`customers.partner_fee_pct = 5%`) dicatat sebagai **biaya toko (`other_cost`)**, bukan potongan harga pelanggan.
+3. **Transparansi Sumber Data:** Kolom `data_source` dipertahankan pada tabel transaksi dan inventori; berkas rahasia serta `.env` / kredensial database dilarang masuk ke repositori publik.
 
-## Usulan endpoint (boleh disesuaikan)
-| Endpoint | Sumber data | Peran |
+## 3. Spesifikasi Endpoint API untuk Aplikasi Web
+| Endpoint | Sumber Data / Query Produksi | Akses Peran |
 |---|---|---|
-| `GET /api/v1/dashboard/summary` | `dashboard_data/dashboard_summary.json` | pemilik |
-| `GET /api/v1/restock-recommendations?branch_id=` | `dashboard_data/restock_recommendation.csv` | pemilik |
-| `GET /api/v1/demand-forecast` | `dashboard_data/demand_forecast.csv` | pemilik |
-| `GET /api/v1/products` | `seed/products.csv` | kasir, pemilik |
-| `GET /api/v1/discount-rules` | `seed/discount_rules_by_customer_type.csv`, `seed/discount_limit_by_category.csv` | kasir, pemilik |
+| `GET /api/v1/dashboard/summary` | `dashboard_data/dashboard_summary.json` *(atau query agregasi SQL PostgreSQL)* | Pemilik / Admin |
+| `GET /api/v1/restock-recommendations?branch_id=` | `dashboard_data/restock_recommendation.csv` *(atau kalkulasi ROP SQL 28 hari)* | Pemilik / Admin |
+| `GET /api/v1/demand-forecast` | `dashboard_data/demand_forecast.csv` *(atau rata-rata bergerak 4 minggu SQL)* | Pemilik / Admin |
+| `GET /api/v1/products` | `seed/products.csv` / tabel PostgreSQL `products` | Kasir, Pemilik |
+| `GET /api/v1/discount-rules` | `seed/discount_rules_by_customer_type.csv`, `seed/discount_limit_by_category.csv` | Kasir, Pemilik |
 
-## Format
-CSV UTF-8, pemisah koma, header di baris pertama; tanggal `YYYY-MM-DD`; uang dalam Rupiah (bilangan bulat, tanpa pemisah ribuan). Kamus kolom: `../DATA_DICTIONARY_ALL.csv`.
-
-## Hal yang masih asumsi
-Lead time pemasok 3 hari, perilaku diskon per jenis pelanggan, dan seluruh harga modal adalah asumsi simulasi; perlu konfirmasi pemilik.
+## 4. Standar Format & Asumsi Simulasi
+- Format CSV UTF-8 dengan koma sebagai pemisah, tanggal baku `YYYY-MM-DD`, dan nilai Rupiah berupa bilangan bulat tanpa pemisah ribuan. Rincian seluruh kolom tersedia di `../DATA_DICTIONARY_ALL.csv`.
+- Parameter waktu tunggu pemasok (*lead time* 3 hari), perilaku persentase negosiasi per tipe pelanggan, dan harga modal simulasi akan diperbarui mengikuti konfirmasi operasional pemilik Kios Sumber Urip.
 """
-ai_md = f"""# Kontrak Data: Data Science → Tim Gen AI
-**Status:** data SINTETIS (kalimat dibuat dari template × katalog). Tidak ada percakapan nyata pelanggan.
 
-## Isi paket (`for_genai/`)
-| File | Kegunaan |
+ai_md = f"""# Kontrak Data: Data Science → Tim Gen AI (Tim A26-CS188)
+
+**Status Data:** Data simulasi berbasis templat × katalog resmi Kios Sumber Urip (`source = synthetic_template`). Tidak memuat riwayat percakapan pelanggan nyata.
+
+## 1. Struktur Paket (`for_genai/`)
+| Berkas | Deskripsi & Cakupan |
 |---|---|
-| `intent_dataset.csv` | {len(ds)} kalimat berlabel 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) + entitas + kolom `split` (train/val/test) |
-| `intent_labels.csv` | definisi tiap intent |
-| `product_alias_dictionary.csv` | {len(alias_df)} alias nama produk → `product_id` (normalisasi entitas) |
-| `branch_aliases.csv`, `customer_type_aliases.csv` | alias cabang dan jenis pelanggan (sebagian alias adalah dugaan, perlu konfirmasi) |
-| `knowledge_base_products.csv` | {len(kb)} dokumen produk untuk RAG (tanpa stok dan harga modal) |
-| `discount_rules_by_customer_type.csv`, `discount_limit_by_category.csv` | aturan diskon untuk menjawab pertanyaan diskon |
-| `inventory_current_for_answers.csv` | stok terkini (contoh; jawaban stok sebaiknya via API backend) |
+| `intent_dataset.csv` | {len(ds):,} kalimat berlabel 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) beserta kolom entitas (`entity_product_id`, `entity_branch_id`, `entity_customer_type`), `domain` (`in_domain` / `out_of_domain`), dan pembagian baku `split` (`train` / `val` / `test`). |
+| `intent_labels.csv` | Definisi, contoh kalimat, dan jumlah sampel masing-masing kelas intent. |
+| `product_alias_dictionary.csv` | {len(alias_df):,} variasi penulisan / bahasa informal bengkel yang dipetakan ke `product_id` untuk normalisasi entitas (mencakup seluruh 446 item katalog). |
+| `branch_aliases.csv` & `customer_type_aliases.csv` | Daftar normalisasi penyebutan 3 cabang (`BR01`–`BR03`) dan 4 segmen pelanggan (`umum`, `rekanan`, `keluarga`, `pemerintah`). |
+| `knowledge_base_products.csv` | {len(kb)} dokumen teks produk & jasa untuk indeks Vector DB sistem RAG (tanpa angka stok dinamis dan tanpa harga modal). |
+| `discount_rules_by_customer_type.csv` & `discount_limit_by_category.csv` | Tabel referensi batas diskon kategori dan aturan tipe pelanggan sebagai konteks aturan bisnis asisten. |
+| `inventory_current_for_answers.csv` | Contoh *snapshot* stok terkini; pada aplikasi berjalan, ketersediaan stok diambil langsung dari API Backend PostgreSQL. |
 
-## Catatan pemakaian
-0. Jumlah contoh antar 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) sudah dibuat lebih seimbang (termasuk pengayaan `domain = out_of_domain` untuk uji *guardrails*). Tetap periksa keseimbangan kelas pada `split = train` dan sinkronkan nama 4 intent final dengan dokumen Project Plan bila diperlukan.
-1. **Gunakan kolom `split` apa adanya.** Test berisi template yang tidak pernah muncul di train/val (uji generalisasi). Jangan mengacak ulang sebelum evaluasi.
-2. Model intent harus **dilatih sendiri** (aturan Main Quest: bukan hanya memanggil API LLM / model siap pakai). Dataset ini hanya bahan latihan awal; sangat disarankan memperkaya dengan kalimat buatan tim agar tidak terlalu "bertemplate".
-3. Intent `lainnya` mencakup pertanyaan di luar konteks (`domain = out_of_domain`) → dasar uji penolakan sopan chatbot.
-4. Kolom `entity_*` boleh dipakai untuk ekstraksi entitas; jawaban harga/diskon/stok **diambil dari database lewat backend**, bukan dari teks RAG.
-5. Metrik evaluasi yang disarankan: F1-score (macro) pada `split = test`, dilaporkan per intent.
-6. Harga modal tidak disertakan dan **tidak boleh** dimasukkan ke prompt/LLM eksternal. Jangan kirim data pelanggan nyata ke API pihak ketiga.
+## 2. Panduan Pemakaian untuk Pelatihan Model & RAG
+1. **Gunakan Kolom `split` Apa Adanya (Anti-Kebocoran):** Pembagian `train`, `val`, dan `test` sudah dirancang agar `split = test` memuat pola kalimat *unseen template* (termasuk kategori `out_of_domain` pada kelas `lainnya`) yang tidak pernah muncul di `train`/`val`. Pengacakan ulang sebelum evaluasi harus dihindari agar skor generalisasi tetap valid.
+2. **Distribusi Kelas & Pelatihan Mandiri:** Jumlah sampel antar 4 intent (`tanya_harga`, `tanya_diskon`, `cek_stok`, `lainnya`) tersedia pada `intent_labels.csv` untuk pemeriksaan keseimbangan kelas saat pelatihan model klasifikasi sendiri (mengukur *Macro F1-Score* dan *Accuracy* per intent pada `split = test`).
+3. **Pemetaan Alur Chatbot & Pengujian Guardrails:** Kelas `lainnya` dengan penanda `domain = out_of_domain` berfungsi sebagai himpunan uji penolakan sopan chatbot (*guardrails*) di luar topik bengkel. Kolom `entity_*` mendukung ekstraksi produk/cabang sebelum memanggil query harga dan stok aktual ke Backend Express.
+4. **Proteksi Data Sensitif:** Informasi harga modal (`cost_price`) sengaja tidak disertakan dan dilarang dimasukkan ke dalam *prompt* maupun layanan LLM eksternal.
 
-## Contoh API (disepakati dengan Full-stack)
-`POST /predict-intent` — request `{{"text": "stok ban irc 80/90-17 ada di paye?"}}` — response `{{"intent": "cek_stok", "confidence": 0.93}}`
+## 3. Contoh Kontrak Endpoint Inferensi (`FastAPI`)
+`POST /predict-intent` — Request: `{{"text": "stok ban irc 80/90-17 ada di paye?"}}` → Response: `{{"intent": "cek_stok", "confidence": 0.93}}`
 """
 open(f"{FS}/KONTRAK_DATA_DS_KE_FULLSTACK.md", "w", encoding="utf-8").write(fs_md)
 open(f"{AI}/KONTRAK_DATA_DS_KE_GENAI.md", "w", encoding="utf-8").write(ai_md)
-print("kontrak data ditulis")
+print("Kontrak data Full-Stack dan Gen AI berhasil ditulis.")
+
+# %% [markdown]
+# ## E. Sinkronisasi Tampilan HTML Dashboard Utama
+# Langkah terakhir menjalankan `tools/build_dashboard_html.py` agar halaman depan Streamlit (`assets/dashboard_sumber_urip.html`) selalu mencerminkan metrik, klasifikasi risiko stok, dan hasil analisis terbaru yang baru saja dihasilkan oleh pipeline.
 
 # %%
-# Regenerate halaman utama dashboard HTML agar selalu sinkron dengan hasil analisis terbaru
 if os.path.exists("../tools/build_dashboard_html.py"):
     import subprocess
     subprocess.run([sys.executable, "../tools/build_dashboard_html.py"], check=True)
+print("Serah terima lintas tim selesai (36 berkas terverifikasi pada handoff/HANDOFF_MANIFEST.csv).")

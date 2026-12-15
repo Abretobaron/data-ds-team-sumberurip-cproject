@@ -1,33 +1,30 @@
 # %% [markdown]
-# # 02 · Cleaning Data — Kios Sumber Urip
-# **Tujuan:** membersihkan data mentah berdasarkan temuan di `01_gathering_assessing`.
-# Setiap penanganan **dicatat beserta alasannya** di `cleaning_log.csv`, agar tidak ada data yang diubah/dihapus tanpa alasan yang dapat dipertanggungjawabkan.
+# # 02 · Cleaning Data & Validasi Integritas — Kios Sumber Urip
+# **Proyek:** Digitalisasi Pencatatan Transaksi dan Inventaris Multi-Cabang (Tim Capstone `A26-CS188` — Asah 2026)  
+# **Tujuan:** Menangani seluruh temuan anomali dari `assessing_report.csv` menggunakan aturan pembersihan yang terukur, dapat dijelaskan secara bisnis, dan **tercatat otomatis beserta alasannya pada `data/analysis/cleaning_log.csv`**. Setelah dibersihkan, dataset melewati **27 pemeriksaan integritas otomatis** (`src/validate_dataset.py`) sebelum diizinkan masuk ke tahap analisis dan serah terima.
 #
-# **Urutan kerja** (karena antar tabel saling bergantung):
-# produk → pelanggan → transaksi (dasar) → detail transaksi → produk (harga modal) → transaksi (hitung ulang) → stok (inventory) → validasi.
+# **Urutan Ketergantungan Antar-Tabel:**  
+# `products` (awal) → `customers` → `transactions` (dasar) → `transaction_details` (termasuk rekonsiliasi FK) → `products` (pemulihan `cost_price`) → `transactions` (rekap ulang dari detail) → `inventory` (rekonsiliasi saldo) → **27 Validasi Integritas**.
 #
-# > ⚠️ Data ini **sintetis**. Logika pembersihannya dibuat umum agar bisa dipakai ulang untuk data primer dari buku Sumber Urip.
+# > ⚠️ **Keterangan Data:** Data masih berlabel `data_source = synthetic` (simulasi referensi buku fisik & daftar harga IRC). Logika pembersihan dirancang generik agar dapat langsung memproses arsip transaksi primer Kios Sumber Urip setelah digitalisasi selesai.
 
 # %% [markdown]
-# ## 0. Setup Google Colab (jalankan sel ini PERTAMA)
-# Sel di bawah otomatis **me-mount Google Drive** dan pindah ke folder `notebooks/` proyek, supaya path relatif
-# (`../data/raw`, `../data/clean`, `../src`) tetap benar. Di Jupyter lokal sel ini tidak melakukan apa-apa.
-#
-# **Syarat:** seluruh folder `ds_pipeline_sumber_urip/` (berisi `data/`, `notebooks/`, `src/`, dst.) sudah ada di Google Drive.
-# Jika letaknya bukan di `MyDrive/ds_pipeline_sumber_urip`, ubah `PROJECT_DIR` di bawah.
+# ## 0. Persiapan Lingkungan (Lokal & Google Colab)
+# Di **Google Colab**, sel ini me-mount Google Drive dan mengarahkan direktori kerja ke `Data_Dashboard/notebooks/`. Di lingkungan Jupyter lokal, jalur kerja tetap berada di `notebooks/`.
 
 # %%
 import os, sys, glob
 if "google.colab" in sys.modules:
     from google.colab import drive
     drive.mount("/content/drive")
-    PROJECT_DIR = "/content/drive/MyDrive/ds_pipeline_sumber_urip"   # <-- UBAH jika folder Anda di tempat lain
-    if not os.path.isdir(PROJECT_DIR):                                 # cari otomatis di seluruh Drive
-        hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
+    PROJECT_DIR = "/content/drive/MyDrive/Data_Dashboard"   # Ubah jika nama/lokasi folder di Drive berbeda
+    if not os.path.isdir(PROJECT_DIR):
+        hit = glob.glob("/content/drive/MyDrive/**/Data_Dashboard", recursive=True)
+        if not hit:
+            hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
         if hit: PROJECT_DIR = hit[0]
     assert os.path.isdir(f"{PROJECT_DIR}/data"), (
-        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Upload folder ds_pipeline_sumber_urip ke Google Drive "
-        "lalu perbaiki PROJECT_DIR.")
+        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Pastikan folder Data_Dashboard berada di Google Drive.")
     os.chdir(f"{PROJECT_DIR}/notebooks")
 print("Folder kerja:", os.getcwd())
 
@@ -532,8 +529,12 @@ log_df.to_csv(f"{ANALYSIS}/cleaning_log.csv", index=False)
 display(log_df[["no", "tabel", "kolom", "masalah", "jumlah_baris_terdampak", "penanganan"]])
 
 # %% [markdown]
-# ## 10. Validasi data bersih
-# 27 pemeriksaan otomatis (kunci unik, relasi antar tabel, kesesuaian rumus, stok, rentang tanggal, label sintetis, dll).
+# ## 10. Validasi Integritas Dataset Bersih (27 Pemeriksaan Otomatis)
+# Sebelum dataset di `data/clean/` dinyatakan siap untuk EDA, pemodelan ML, maupun tim lintas divisi, skrip `src/validate_dataset.py` menjalankan **27 pemeriksaan otomatis** mencakup:
+# - Keunikan *Primary Key* seluruh 6 tabel dan kelengkapan seluruh 6 relasi *Foreign Key*,
+# - Konsistensi matematika (`gross - discount = net`, `net - cost - other_cost = profit`, total detail = header transaksi),
+# - Kontinuitas stok antar-bulan (`ending_stock` bulan $m$ = `initial_stock` bulan $m+1$) dan ketiadaan stok negatif,
+# - Pembakuan 9 kategori (termasuk `Jasa servis`), 4 tipe pelanggan, rentang periode, dan kelengkapan label `data_source = synthetic`.
 
 # %%
 sys.path.append("../src")
@@ -542,7 +543,7 @@ results = run_validation(CLEAN)
 assert all(r[1] for r in results), "Ada pemeriksaan yang gagal, periksa langkah pembersihan."
 
 # %% [markdown]
-# ### Kesimpulan cleaning
-# - Seluruh masalah di `assessing_report.csv` ditangani dan didokumentasikan di `cleaning_log.csv`.
-# - Data bersih lolos seluruh pemeriksaan validasi → siap dianalisis (`03_eda_analisis.ipynb`).
-# - **Catatan keterbatasan:** nama produk yang rusak oleh typo pada angka/kata langka dipulihkan dengan aturan heuristik; periksa ulang bila memakai data primer.
+# ### Ringkasan Hasil Cleaning
+# - Seluruh anomali pada `assessing_report.csv` telah ditangani secara deterministik tanpa menghapus baris transaksi sah secara sembarangan, dan riwayat perubahannya tercatat lengkap di `data/analysis/cleaning_log.csv`.
+# - Keenam dataset bersih di `data/clean/` lulus **27/27 pemeriksaan integritas** (`duplikat=0`, `orphan FK=0`, `selisih aritmetika=0`) dan siap digunakan pada notebook **`03_eda_analisis.ipynb`**.
+# - **Catatan Keterbatasan Pembersihan:** Sebagian nama produk yang mengandung kata sangat jarang/singkatan unik dicatat ke `data/analysis/produk_perlu_cek_manual.csv` sebagai daftar tinjauan kualitas katalog bersama pemilik bengkel tanpa mengubah hasil integritas numerik.

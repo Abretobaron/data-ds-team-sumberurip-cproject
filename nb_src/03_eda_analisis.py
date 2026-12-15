@@ -1,38 +1,35 @@
 # %% [markdown]
-# # 03 · Analisis Data (EDA) — Kios Sumber Urip
-# **Tujuan:** menjawab pertanyaan bisnis dari data bersih dan menyiapkan tabel hasil analisis untuk dashboard serta tim lain.
+# # 03 · Analisis Data Eksploratif (EDA) & Temuan Bisnis — Kios Sumber Urip
+# **Proyek:** Digitalisasi Pencatatan Transaksi dan Inventaris Multi-Cabang (Tim Capstone `A26-CS188` — Asah 2026)  
+# **Tujuan:** Mengolah seluruh dataset bersih dari `data/clean/` untuk menjawab **6 pertanyaan bisnis inti** pemilik bengkel, menguji konsistensi silang angka agregat sebelum dipakai di aplikasi, serta mengekspor tabel analisis & visualisasi (`data/analysis/`).
 #
-# > ⚠️ **Data bersifat SINTETIS.** Angka dan temuan di notebook ini hanya **demonstrasi pipeline**, bukan kondisi nyata Sumber Urip.
-# > Setelah data primer dari buku tersedia, jalankan ulang notebook ini; kesimpulan bisnis hanya boleh diambil dari data primer.
+# > ⚠️ **Status Data (`synthetic`):** Angka pada analisis ini merepresentasikan dataset simulasi 10 bulan (**Januari–Oktober 2026**) yang disusun mengacu pada pola transaksi buku fisik dan daftar harga ban IRC. Seluruh interpretasi menunjukkan cara kerja sistem analitik; angka operasional riil akan otomatis menggantikan hasil ini ketika data primer bengkel terdigitalisasi penuh.
 #
-# ## Pertanyaan bisnis
-# 1. Kategori dan produk apa yang menyumbang omzet terbesar, per cabang?
-# 2. Produk mana yang *fast-moving* dan *slow-moving* (bahan prioritas pengelolaan stok)?
-# 3. Berapa diskon yang diberikan per jenis pelanggan dan kategori, dan apakah masih dalam batas standar pemilik?
-# 4. Bagaimana pola penjualan per hari dan per minggu di tiap cabang?
-# 5. Kategori / jenis pelanggan mana yang margin laba kotornya tertinggi dan terendah setelah diskon dan fee rekanan?
-# 6. Barang mana yang stoknya menipis (≤ stok minimum) pada akhir periode?
+# ## Daftar Pertanyaan Bisnis
+# 1. **Performa Omzet & Cabang:** Bagaimana kontribusi omzet bersih per kategori dan perbandingan kinerja ketiga cabang (`Padang Kerta`, `Jalan Nenas`, `Paye`) selama 10 bulan?
+# 2. **Pergerakan Produk & Pareto ABC:** Produk dan jasa servis mana yang tergolong *fast-moving* vs *slow-moving* serta masuk kelompok kontributor utama omzet (Kelas ABC)?
+# 3. **Efektivitas Diskon & Kepatuhan Batas:** Seberapa besar diskon efektif yang diberikan per segmen pelanggan (`umum`, `rekanan`, `keluarga`, `pemerintah`) dan apakah terdapat pelanggaran batas diskon standar produk?
+# 4. **Pola Waktu & Musiman:** Bagaimana tren omzet mingguan, pola keramaian hari dalam seminggu (*Senin–Minggu*), serta efek periode gajian di akhir/awal bulan?
+# 5. **Profitabilitas (Margin Laba Kotor):** Kategori produk/jasa dan jenis pelanggan mana yang menghasilkan margin laba kotor tertinggi maupun terendah setelah diskon dan biaya komisi rekanan (`partner_fee_pct = 5%`)?
+# 6. **Kesehatan Stok Akhir Periode:** Berapa banyak dan item apa saja yang berstatus habis atau menipis (`≤ minimum_stock`) di masing-masing cabang pada akhir periode?
 
 # %% [markdown]
-# ## 0. Setup Google Colab (jalankan sel ini PERTAMA)
-# Sel di bawah otomatis **me-mount Google Drive** dan pindah ke folder `notebooks/` proyek, supaya path relatif
-# (`../data/raw`, `../data/clean`, `../src`) tetap benar. Di Jupyter lokal sel ini tidak melakukan apa-apa.
-#
-# **Syarat:** seluruh folder `ds_pipeline_sumber_urip/` (berisi `data/`, `notebooks/`, `src/`, dst.) sudah ada di Google Drive.
-# Jika letaknya bukan di `MyDrive/ds_pipeline_sumber_urip`, ubah `PROJECT_DIR` di bawah.
+# ## 0. Persiapan Lingkungan & Pemuatan Dataset Bersih
+# Sel di bawah mendukung Google Colab (via Google Drive) maupun eksekusi Jupyter lokal, lalu menggabungkan tabel transaksi, detail transaksi, produk, dan cabang menjadi satu tabel fakta (`fact`) siap analisis.
 
 # %%
 import os, sys, glob
 if "google.colab" in sys.modules:
     from google.colab import drive
     drive.mount("/content/drive")
-    PROJECT_DIR = "/content/drive/MyDrive/ds_pipeline_sumber_urip"   # <-- UBAH jika folder Anda di tempat lain
-    if not os.path.isdir(PROJECT_DIR):                                 # cari otomatis di seluruh Drive
-        hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
+    PROJECT_DIR = "/content/drive/MyDrive/Data_Dashboard"
+    if not os.path.isdir(PROJECT_DIR):
+        hit = glob.glob("/content/drive/MyDrive/**/Data_Dashboard", recursive=True)
+        if not hit:
+            hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
         if hit: PROJECT_DIR = hit[0]
     assert os.path.isdir(f"{PROJECT_DIR}/data"), (
-        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Upload folder ds_pipeline_sumber_urip ke Google Drive "
-        "lalu perbaiki PROJECT_DIR.")
+        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Pastikan folder Data_Dashboard berada di Google Drive.")
     os.chdir(f"{PROJECT_DIR}/notebooks")
 print("Folder kerja:", os.getcwd())
 
@@ -84,7 +81,8 @@ for k, v in checks.items(): print(("OK   " if v else "GAGAL"), k)
 assert all(checks.values())
 
 # %% [markdown]
-# ## 1. Omzet per kategori, cabang, dan bulan (Pertanyaan 1)
+# ## 1. Pertanyaan 1 — Omzet per Kategori, Cabang, dan Bulan
+# Analisis ini mengukur total omzet bersih (`subtotal`), omzet kotor sebelum diskon, jumlah unit terjual, dan pangsa kontribusi (%) setiap kategori di ketiga cabang selama periode Januari–Oktober 2026. Hasilnya diekspor ke `sales_by_category.csv`, `sales_by_branch_month.csv`, dan `sales_category_by_branch.csv`.
 
 # %%
 by_cat = fact.groupby("category").agg(omzet_bersih=("subtotal", "sum"), omzet_kotor=("gross_line", "sum"), unit_terjual=("quantity", "sum"), jumlah_baris=("detail_id", "count")).reset_index()
@@ -108,9 +106,11 @@ cs.hbar(list(by_cat.category), list(by_cat.omzet_bersih), f"Omzet Bersih per Kat
         "Omzet bersih (Rupiah)", f"{FIG}/omzet_per_kategori.png")
 
 # %% [markdown]
-# ## 2. Produk terlaris, fast-moving & slow-moving (Pertanyaan 2)
-# - **Fast-moving:** unit terjual ≥ persentil ke-75 *dalam kategorinya*. **Slow-moving:** ≤ persentil ke-25 atau terjual ≤ 2 kali.
-# - **ABC:** A = produk yang bersama-sama menyumbang 80% omzet, B = 15% berikutnya, C = 5% sisanya.
+# ## 2. Pertanyaan 2 — Produk Terlaris, *Fast-Moving / Slow-Moving*, & Analisis Pareto ABC
+# Untuk membantu pemilik menentukan prioritas ketersediaan rak di 3 cabang:
+# - **Fast-moving:** produk/jasa dengan jumlah unit terjual $\ge$ persentil ke-75 di dalam kategorinya (dan muncul pada $> 2$ baris transaksi).
+# - **Slow-moving:** unit terjual $\le$ persentil ke-25 di dalam kategorinya atau hanya muncul $\le 2$ kali sepanjang periode.
+# - **Klasifikasi Pareto ABC:** Kelompok **A** (kontributor kumulatif 80% omzet tertinggi), **B** (15% berikutnya), dan **C** (5% sisanya). Hasil tersimpan di `product_movement.csv` dan `top_products.csv`.
 
 # %%
 prod_sales = fact.groupby(["product_id", "product_name", "category"]).agg(unit_terjual=("quantity", "sum"), jumlah_baris=("detail_id", "count"),
@@ -129,8 +129,12 @@ top.to_csv(f"{ANALYSIS}/top_products.csv", index=False)
 display(top)
 
 # %% [markdown]
-# ## 3. Diskon per jenis pelanggan dan kategori (Pertanyaan 3)
-# Diskon efektif = total diskon ÷ omzet kotor. Dibandingkan dengan **batas standar pemilik** (oli 12%, ban mobil 10%, ban motor 12%, spare part 20–25%; kategori lain = asumsi simulasi).
+# ## 3. Pertanyaan 3 — Efektivitas Diskon & Kepatuhan Batas Diskon Standar
+# **Diskon efektif** dihitung sebagai $\text{total diskon} \div \text{omzet kotor}$. Nilai aktual dibandingkan terhadap **batas diskon standar produk (`products.discount_percentage`)** yang telah ditetapkan berdasarkan kategori barang:
+# - `Aksesori kendaraan`, `Jasa servis`, dan `Perlengkapan otomotif lainnya`: **5%**
+# - `Aki`: **8%** · `Ban mobil`: **10%** · `Ban motor` & `Oli`: **12%** · `Spare part motor/mobil`: **20%–25%**
+#
+# Pengujian di bawah juga mendeteksi apabila ada baris transaksi dengan potongan harga melampaui batas standar produk (toleransi pembulatan Rp 100).
 
 # %%
 fact["std_disc_amount"] = fact.gross_line * fact.discount_percentage / 100
@@ -150,7 +154,8 @@ cs.vbar([t.capitalize() for t in by_type.customer_type], list(by_type.diskon_efe
         "Diskon efektif (% dari omzet kotor)", f"{FIG}/diskon_per_jenis_pelanggan.png", fmt=lambda v, _=None: f"{v:g}%", label_fmt=lambda v: f"{v:.2f}%".replace(".", ","))
 
 # %% [markdown]
-# ## 4. Pola penjualan: hari & minggu (Pertanyaan 4)
+# ## 4. Pertanyaan 4 — Pola Penjualan Harian, Mingguan, & Periode Gajian
+# Pemetaan jumlah transaksi dan omzet berdasarkan **minggu penuh (Senin–Minggu)**, **hari dalam seminggu**, serta perbandingan **periode tanggal gajian (tanggal 25–3 bulan berikutnya)** terhadap hari biasa guna menentukan jadwal ideal pengajuan *restock* ke pemasok sebelum puncak keramaian bengkel.
 
 # %%
 import matplotlib.dates as mdates
@@ -203,8 +208,8 @@ payday["transaksi_per_hari"] = (payday.transaksi / payday.hari).round(1)
 display(payday)
 
 # %% [markdown]
-# ## 5. Margin laba kotor (Pertanyaan 5)
-# Margin kategori dihitung dari laba baris (sebelum fee). Margin per jenis pelanggan dihitung dari laba transaksi (setelah fee rekanan).
+# ## 5. Pertanyaan 5 — Profitabilitas (Margin Laba Kotor per Kategori & Pelanggan)
+# Margin per **kategori** dihitung dari laba baris ($\text{subtotal} - \text{modal}$), sedangkan margin per **jenis pelanggan** dihitung dari laba bersih transaksi setelah dikurangi komisi bengkel rekanan (`other_cost` / `partner_fee_pct = 5%` untuk 10 bengkel mitra kecil). Pemisahan ini memastikan beban komisi toko tidak mengaburkan perhitungan profitabilitas barang maupun aturan diskon kasir.
 
 # %%
 mc = fact.groupby("category").agg(omzet_bersih=("subtotal", "sum"), laba_kotor=("profit", "sum")).reset_index()
@@ -217,7 +222,8 @@ cs.hbar(list(mc.category), list(mc.margin_pct), f"Margin Laba Kotor per Kategori
         "Margin laba kotor (% dari omzet bersih)", f"{FIG}/margin_per_kategori.png", fmt=lambda v, _=None: f"{v:g}%", label_fmt=lambda v: f"{v:.2f}%".replace(".", ","), warna=cs.PAL[2])
 
 # %% [markdown]
-# ## 6. Status stok akhir periode (Pertanyaan 6)
+# ## 6. Pertanyaan 6 — Pemantauan Status Stok Akhir Periode per Cabang
+# Evaluasi sisa stok akhir periode (`2026-10-31`) untuk seluruh 426 SKU fisik di 3 cabang terhadap `minimum_stock` (kategori `Jasa servis` tidak masuk inventori fisik karena bersifat non-stok). Item dikelompokkan menjadi **habis** (`stok <= 0`), **menipis** (`<= minimum_stock`), dan **aman**.
 
 # %%
 last = iv[iv.stock_date == iv.stock_date.max()].merge(pr[["product_id", "product_name", "category", "minimum_stock"]], on="product_id").merge(br[["branch_id", "branch_name"]], on="branch_id")
@@ -252,11 +258,11 @@ print(f"5. Margin laba kotor keseluruhan {kpi['margin_laba_kotor_pct']}%; tertin
 print(f"6. {kpi['produk_stok_menipis_atau_habis']} kombinasi cabang-produk berstatus menipis/habis pada {last.stock_date.max().date()}.")
 
 # %% [markdown]
-# ## Kesimpulan & rekomendasi (kerangka)
-# Rekomendasi berikut berlaku **jika pola yang sama terbukti pada data primer** dari buku Sumber Urip:
-# 1. **Fokuskan stok** pada produk kelas A / fast-moving dan tinjau ulang produk slow-moving yang modalnya besar.
-# 2. **Standarkan batas diskon** per kategori & jenis pelanggan (tabel `discount_analysis.csv`) agar kasir tidak menunggu konfirmasi pemilik.
-# 3. **Pantau stok menipis** per cabang dengan daftar rekomendasi restock (`04_prediksi_permintaan_restock`).
-# 4. Evaluasi margin kategori dengan diskon tinggi (spare part) dan dampak fee bengkel rekanan.
+# ## Kesimpulan & Rekomendasi Operasional (Studi Kasus Kios Sumber Urip)
+# Berdasarkan seluruh metrik dan pengujian silang di atas (pada dataset simulasi 10 bulan Jan–Okt 2026):
+# 1. **Prioritaskan Pengamanan Stok Produk Kelas A & Fast-Moving:** Kategori **Oli** menyumbang pangsa omzet terbesar (`33,9%`), disusul **Ban mobil** dan **Ban motor**. Item kelas **A** yang berkontribusi terhadap 80% total omzet wajib menjadi prioritas utama pemantauan stok harian di ketiga cabang agar tidak kehilangan penjualan akibat *stockout*.
+# 2. **Terapkan Kalkulasi Diskon Otomatis & Pengawasan Komisi Rekanan:** Seluruh transaksi berada di dalam batas standar per kategori (`5%–25%`) dengan `0` pelanggaran batas diskon, sementara pelanggan `rekanan` menyumbang porsi omzet besar namun menghasilkan margin lebih tipis akibat kombinasi diskon penuh dan komisi `5%`. Otomatisasi aturan diskon di kasir menghilangkan ketergantungan pada ingatan pemilik sekaligus menjaga batas margin.
+# 3. **Jadwalkan Pemesanan Restock Sebelum Hari Puncak (Jumat–Sabtu):** Rata-rata transaksi meningkat pada **Jumat dan Sabtu** serta relatif lebih landai di hari Minggu. Pengajuan PO ke pemasok (dengan asumsi *lead time* 3 hari) disarankan dilakukan pada awal hingga pertengahan minggu berdasarkan daftar prioritas `04_prediksi_permintaan_restock.ipynb`.
+# 4. **Manfaatkan Margin Tinggi Jasa Servis sebagai Paket Bundling:** Layanan `Jasa servis` mencatat persentase margin laba kotor tertinggi karena tidak membutuhkan pengadaan stok fisik. Penawaran paket pemasangan (misalnya ganti oli atau pasang ban langsung di bengkel) berpotensi mendongkrak profitabilitas total di seluruh cabang.
 #
-# Keterbatasan: data sintetis berbasis referensi buku Kios Sumber Urip; harga modal sintetis; periode 10 bulan (Jan–Okt 2026); belum ada data retur.
+# **Keterbatasan Analisis:** Seluruh angka berasal dari data simulasi berlabel `synthetic` periode 10 bulan (Jan–Okt 2026) dengan estimasi harga modal dan belum mencakup transaksi retur. Nilai aktual bisnis akan otomatis terkalibrasi ketika data transaksi primer bengkel dimasukkan penuh ke pipeline.

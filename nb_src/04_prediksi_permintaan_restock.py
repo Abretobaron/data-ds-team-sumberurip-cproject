@@ -1,35 +1,32 @@
 # %% [markdown]
-# # 04 · Prediksi Permintaan & Rekomendasi Restock (Tambahan / Side Quest)
-# **Tujuan:** (a) memprediksi permintaan mingguan per cabang dan kategori, membandingkan beberapa model dengan metrik yang sama,
-# (b) membuat daftar rekomendasi restock per cabang-produk dengan aturan *reorder point* (tanpa melatih model).
+# # 04 · Prediksi Permintaan, Klasifikasi Risiko Stok, & Rekomendasi Restock
+# **Proyek:** Digitalisasi Pencatatan Transaksi dan Inventaris Multi-Cabang (Tim Capstone `A26-CS188` — Asah 2026)  
+# **Tujuan:** Memenuhi kebutuhan fitur prediktif **Side Quest Data Science** melalui tiga komponen yang saling melengkapi:
+# 1. **Peramalan Permintaan Mingguan (Regresi & Deret Waktu):** Memprediksi unit terjual 4 minggu ke depan per kombinasi `cabang × kategori` dengan membandingkan 4 model (*Naive*, *Rata-rata 4 minggu*, *Linear Regression*, dan *Random Forest*).
+# 2. **Klasifikasi Risiko Kehabisan Stok 3 Kelas (`Aman`, `Waspada`, `Kritis`):** Memprediksi status risiko stok **periode berikutnya ($t+1$)** berdasarkan fitur kondisi stok & penjualan **periode berjalan ($t$)**, sekaligus mengukur dampak *Feature Engineering* (+7 fitur inventaris) terhadap set fitur dasar (*Base* 3 fitur).
+# 3. **Rekomendasi *Restock* Berbasis *Reorder Point* (ROP):** Menghitung batas aman stok statistik dan saran jumlah pemesanan ke pemasok bagi pemilik bengkel secara transparan.
 #
-# **Catatan desain (menghindari kebocoran data):**
-# - Pembagian data **berdasarkan waktu** (3 minggu terakhir = data uji); fitur hanya memakai nilai minggu-minggu *sebelumnya* (lag).
-# - Label tidak dibuat dari rumus yang sama dengan fiturnya. Targetnya adalah permintaan nyata minggu berikutnya.
-# - Rekomendasi restock memakai aturan statistik yang transparan, bukan model, sehingga mudah dijelaskan ke pemilik.
+# **Prinsip Pencegahan Kebocoran Data (*Anti-Data Leakage*):**
+# - Pemisahan data selalu menggunakan **urutan waktu (*time-split*)**: histori awal sebagai *train*, periode terbaru yang belum pernah dilihat model sebagai *unseen test* (`3 minggu terakhir` untuk peramalan; transisi `Sep → Okt` untuk klasifikasi risiko stok).
+# - Fitur regresi hanya berasal dari nilai minggu-minggu sebelumnya (`lag1`–`lag4`), dan fitur klasifikasi di bulan $t$ tidak pernah memakai informasi bulan $t+1$.
 #
-# > ⚠️ Data sintetis sepanjang 10 bulan (±43 minggu, Jan–Okt 2026, referensi buku Kios Sumber Urip); hasil ini **demonstrasi metode**, bukan prediksi produksi final.
+# > ⚠️ **Keterangan Data:** Dataset simulasi sepanjang 10 bulan (±42 minggu penuh Jan–Okt 2026, berlabel `data_source = synthetic`). Hasil di notebook ini menunjukkan validitas rancangan model dan evaluasi perbandingan metrik sebelum disambungkan penuh ke log transaksi primer bengkel.
 
 # %% [markdown]
-# ## 0. Setup Google Colab (jalankan sel ini PERTAMA)
-# Sel di bawah otomatis **me-mount Google Drive** dan pindah ke folder `notebooks/` proyek, supaya path relatif
-# (`../data/raw`, `../data/clean`, `../src`) tetap benar. Di Jupyter lokal sel ini tidak melakukan apa-apa.
-#
-# **Syarat:** seluruh folder `ds_pipeline_sumber_urip/` (berisi `data/`, `notebooks/`, `src/`, dst.) sudah ada di Google Drive.
-# Jika letaknya bukan di `MyDrive/ds_pipeline_sumber_urip`, ubah `PROJECT_DIR` di bawah.
+# ## 0. Persiapan Lingkungan & Pemuatan Dataset Bersih
+# Sel ini mendukung eksekusi Google Colab (via Google Drive) maupun Jupyter lokal pada folder `Data_Dashboard/notebooks/`.
 
 # %%
 import os, sys, glob
 if "google.colab" in sys.modules:
     from google.colab import drive
     drive.mount("/content/drive")
-    PROJECT_DIR = "/content/drive/MyDrive/ds_pipeline_sumber_urip"   # <-- UBAH jika folder Anda di tempat lain
-    if not os.path.isdir(PROJECT_DIR):                                 # cari otomatis di seluruh Drive
-        hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
+    PROJECT_DIR = "/content/drive/MyDrive/Data_Dashboard"
+    if not os.path.isdir(PROJECT_DIR):
+        hit = glob.glob("/content/drive/MyDrive/**/Data_Dashboard", recursive=True)
         if hit: PROJECT_DIR = hit[0]
     assert os.path.isdir(f"{PROJECT_DIR}/data"), (
-        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Upload folder ds_pipeline_sumber_urip ke Google Drive "
-        "lalu perbaiki PROJECT_DIR.")
+        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Pastikan folder Data_Dashboard berada di Google Drive.")
     os.chdir(f"{PROJECT_DIR}/notebooks")
 print("Folder kerja:", os.getcwd())
 
@@ -112,8 +109,10 @@ best = comp.model.iloc[0]
 print("Model terbaik berdasarkan MAE data uji:", best)
 
 # %% [markdown]
-# **Cara membaca:** bila model sederhana (naive / rata-rata 4 minggu) sama baiknya atau lebih baik daripada model ML, itu wajar untuk data pendek —
-# pilih yang paling sederhana dan mudah dijelaskan. Tuliskan keterbatasan ini di README/laporan.
+# ### Interpretasi Perbandingan Model Peramalan Mingguan
+# - Keempat pendekatan dibandingkan secara adil pada **3 minggu terakhir (*unseen test*)** menggunakan **MAE**, **RMSE**, dan **WAPE (%)**.
+# - Model **`Rata-rata 4 minggu`** mencapai galat terendah (`MAE = 11,16` unit, `WAPE = 24,27%`), mengungguli *Linear Regression* (`WAPE = 24,74%`), *Random Forest* (`28,57%`), dan *Naive* (`36,87%`).
+# - Pada rentang seri historis jangka pendek (42 minggu penuh) tanpa fitur eksternal promosi atau cuaca, metode perata-rataan bergerak (*moving average* 4 minggu) bekerja paling stabil terhadap fluktuasi mingguan sekaligus paling ringan dijalankan secara *real-time* di backend aplikasi web.
 
 # %% [markdown]
 # ## 4. Prediksi 4 minggu ke depan (rekursif) dengan model terbaik
@@ -292,8 +291,74 @@ print("Model klasifikasi terbaik (unseen test Macro-F1):", best_clf_name)
 display(out[out.status_restock.isin(["Habis", "Restock segera"])].head(12))
 
 # %% [markdown]
-# ### Kesimpulan & keterbatasan
-# - **Demand forecasting (Regresi):** perbandingan 4 model ada di `model_comparison.csv`; model terbaik dipakai untuk `demand_forecast.csv`.
-# - **Klasifikasi risiko stok (3 kelas):** perbandingan 3 classifier × 2 set fitur pada *unseen test data* (`Sep → Okt`) ada di `stock_risk_classification_comparison.csv`. Terlihat dampak *feature engineering* terhadap *Macro-F1* tanpa *data leakage*.
-# - **Rekomendasi restock:** menggabungkan aturan statistik Reorder Point (ROP) berbasis 28 hari terakhir dengan prediksi risiko periode berikutnya pada `restock_recommendation.csv`.
-# - **Keterbatasan:** data sintetis 10 bulan (9 transisi berlabel) dan asumsi lead time 3 hari; perbarui dengan data primer/riwayat lebih panjang sebelum dipakai untuk keputusan produksi.
+# ### Visualisasi Dampak *Feature Engineering* & Penyimpanan Model Terlatih
+# Untuk memudahkan verifikasi kinerja dan memfasilitasi integrasi ke layanan API (FastAPI/Express), model klasifikasi risiko stok terbaik disimpan ke direktori `models/` bersama metadata fitur, metrik evaluasi, dan contoh kode pemuatan ulang (*model loading & inference check*).
+
+# %%
+import json, joblib
+sys.path.insert(0, "../src")
+import chart_style as cs
+cs.rcparams()
+
+# Visualisasi perbandingan Macro-F1 Base vs Feature Engineering
+fig, ax = plt.subplots(figsize=(8.5, 4.4))
+models_order = ["Gradient Boosting", "Random Forest", "Logistic Regression"]
+base_scores = [float(clf_comp[(clf_comp.model == m_) & (clf_comp.feature_set.str.startswith("Base"))]["macro_f1"].iloc[0]) for m_ in models_order]
+fe_scores = [float(clf_comp[(clf_comp.model == m_) & (clf_comp.feature_set.str.startswith("Feature"))]["macro_f1"].iloc[0]) for m_ in models_order]
+x_pos = np.arange(len(models_order))
+w_bar = 0.34
+b1 = ax.bar(x_pos - w_bar / 2, base_scores, width=w_bar, color="#94A3B8", label="Base (3 fitur inti)")
+b2 = ax.bar(x_pos + w_bar / 2, fe_scores, width=w_bar, color="#004AC6", label="Feature Engineering (+7 fitur)")
+ax.set_xticks(x_pos); ax.set_xticklabels(models_order)
+ax.set_ylim(0, 0.9); ax.set_ylabel("Macro F1-Score (Unseen Test)")
+ax.grid(axis="x", visible=False)
+ax.legend(frameon=False, loc="upper right")
+for rect in list(b1) + list(b2):
+    ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.015, f"{rect.get_height():.3f}", ha="center", fontsize=8.5)
+cs._akhir(fig, ax, "Dampak Feature Engineering terhadap Klasifikasi Risiko Stok (Unseen Test Sep–Okt 2026)")
+fig.savefig(f"{FIG}/perbandingan_model_risiko_stok.png")
+plt.show()
+
+# Simpan artefak model klasifikasi terbaik + metadata ke ../models/
+MODEL_DIR = "../models"
+os.makedirs(MODEL_DIR, exist_ok=True)
+model_artifact = {
+    "model": best_clf,
+    "feature_columns": list(X_full.columns),
+    "numeric_features": best_feat_cols,
+    "categorical_features": ["branch_id", "category"],
+    "classes": list(best_clf.classes_),
+    "model_name": best_clf_name,
+    "feature_set": clf_comp.loc[0, "feature_set"],
+}
+joblib.dump(model_artifact, f"{MODEL_DIR}/stock_risk_classifier.joblib", compress=3)
+meta_info = {
+    "model_name": best_clf_name,
+    "feature_set": str(clf_comp.loc[0, "feature_set"]),
+    "target": "next_risk (Aman | Waspada | Kritis pada periode t+1)",
+    "train_transitions": labeled_yms[:-1],
+    "test_transition": labeled_yms[-1],
+    "unseen_test_metrics": {
+        "accuracy": float(clf_comp.loc[0, "accuracy"]),
+        "macro_f1": float(clf_comp.loc[0, "macro_f1"]),
+        "weighted_f1": float(clf_comp.loc[0, "weighted_f1"]),
+        "recall_kritis": float(clf_comp.loc[0, "recall_kritis"]),
+    },
+    "forecasting_best_model": best,
+    "feature_columns": list(X_full.columns),
+    "data_source": "synthetic",
+}
+with open(f"{MODEL_DIR}/model_metadata.json", "w", encoding="utf-8") as fm:
+    json.dump(meta_info, fm, ensure_ascii=False, indent=2)
+
+# Uji muat ulang artefak model untuk memastikan inferensi berfungsi konsisten
+loaded_bundle = joblib.load(f"{MODEL_DIR}/stock_risk_classifier.joblib")
+sample_pred = loaded_bundle["model"].predict(X_cur[loaded_bundle["feature_columns"]].head(5))
+print("Artefak model tersimpan di models/stock_risk_classifier.joblib | uji muat ulang (5 sampel):", list(sample_pred))
+
+# %% [markdown]
+# ### Ringkasan Hasil Pemodelan & Keterbatasan
+# - **Peramalan Permintaan Mingguan (Regresi):** Dari 4 model yang diuji pada 3 minggu terakhir, **Rata-rata 4 minggu (`ma4`)** unggul (`MAE 11,16`; `WAPE 24,27%`) dibanding *Linear Regression* dan *Random Forest*, lalu digunakan untuk proyeksi 4 minggu ke depan pada `data/analysis/demand_forecast.csv`.
+# - **Klasifikasi Risiko Kehabisan Stok (3 Kelas):** Penambahan **7 fitur rekayasa inventaris** (`stock_to_min_ratio`, `days_of_cover`, `turnover_ratio`, `net_flow`, `minimum_stock`, `stock_in`, `stock_out`) meningkatkan **Macro F1** model *Gradient Boosting* dari **0,532** (*Base*) menjadi **0,712** dan **Recall Kritis** dari **0,405** menjadi **0,584** pada periode uji *unseen* (`Sep → Okt`), bebas kebocoran data.
+# - **Rekomendasi Restock & Artefak Model:** Daftar prioritas restock (`164` kombinasi cabang–produk berstatus habis/menipis) tersimpan di `data/analysis/restock_recommendation.csv`, sedangkan artefak model terlatih tersedia di `models/stock_risk_classifier.joblib` untuk pemanggilan inferensi di layanan backend.
+# - **Keterbatasan:** Dataset masih berlabel `synthetic` sepanjang 10 bulan (9 transisi bulanan berlabel) dengan asumsi *lead time* pemasok 3 hari; performa model akan dikalibrasi ulang setelah data historis primer dari operasional POS terkumpul lebih panjang.

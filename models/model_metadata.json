@@ -1,0 +1,47 @@
+{
+  "model_name": "Gradient Boosting",
+  "feature_set": "Feature Engineering (+7 fitur)",
+  "target": "next_risk (Aman | Waspada | Kritis pada periode t+1)",
+  "train_transitions": [
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08"
+  ],
+  "test_transition": "2026-09",
+  "unseen_test_metrics": {
+    "accuracy": 0.752,
+    "macro_f1": 0.712,
+    "weighted_f1": 0.75,
+    "recall_kritis": 0.584
+  },
+  "forecasting_best_model": "Rata-rata 4 minggu",
+  "feature_columns": [
+    "ending_stock",
+    "avg_daily_sales",
+    "lead_time",
+    "minimum_stock",
+    "stock_in",
+    "stock_out",
+    "stock_to_min_ratio",
+    "days_of_cover",
+    "turnover_ratio",
+    "net_flow",
+    "branch_id_BR01",
+    "branch_id_BR02",
+    "branch_id_BR03",
+    "category_Aki",
+    "category_Aksesori kendaraan",
+    "category_Ban mobil",
+    "category_Ban motor",
+    "category_Oli",
+    "category_Perlengkapan otomotif lainnya",
+    "category_Spare part mobil",
+    "category_Spare part motor"
+  ],
+  "data_source": "synthetic"
+}

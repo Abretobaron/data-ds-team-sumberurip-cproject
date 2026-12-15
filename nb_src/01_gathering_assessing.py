@@ -1,33 +1,33 @@
 # %% [markdown]
 # # 01 · Gathering & Assessing Data — Kios Sumber Urip
-# **Tujuan:** memuat data mentah (raw), lalu menilai kualitasnya sebelum dibersihkan.
-# Ini memenuhi checklist Main Quest Data Science: *Gathering Data* dan *Assessing Data*.
+# **Proyek:** Digitalisasi Pencatatan Transaksi dan Inventaris Multi-Cabang (Tim Capstone `A26-CS188` — Asah 2026)  
+# **Tujuan:** Memuat seluruh tabel data mentah (*raw*) hasil pengumpulan awal, memeriksa tipe data, struktur skema, konsistensi nilai, keutuhan relasi antar-tabel (*foreign key*), dan ketepatan rumus bisnis sebelum memasuki tahap pembersihan (*cleaning*).
 #
-# > ⚠️ **Data di proyek ini adalah data SINTETIS (simulasi)**, dibuat tim untuk pengembangan dan pengujian.
-# > Bukan data operasional nyata Sumber Urip. Saat data primer dari buku sudah didigitalkan, jalankan pipeline yang sama pada data tersebut.
+# Tahap ini menjawab kriteria wajib (**Main Quest**) pada alur *Data Wrangling*:
+# 1. **Gathering Data:** Mengumpulkan dan menggabungkan 6 tabel operasional bengkel ke lingkungan analisis secara aman tanpa merusak format asli.
+# 2. **Assessing Data:** Mengidentifikasi seluruh anomali data (duplikasi, *missing value*, variasi penulisan cabang/kategori, format tanggal campuran, angka berformat teks, hingga *orphan foreign key*) ke dalam laporan terstruktur `data/analysis/assessing_report.csv`.
 #
-# **Output notebook ini:** `data/analysis/assessing_report.csv` (daftar masalah data + rencana penanganan).
+# > ⚠️ **Keterangan Status Data (`synthetic`):**  
+# > Karena arsip nota fisik Kios Sumber Urip (78 halaman) belum seluruhnya terdigitalisasi menjadi log transaksi harian, data pada repositori ini merupakan **data simulasi sintetis** yang dibangun mengikuti katalog *pricelist* ban IRC (15 Juni 2026), catatan item buku kas Kios Sumber Urip, 20 layanan jasa servis bengkel, hari tutup operasional, serta aturan diskon yang dikonfirmasi pemilik. Seluruh temuan angka digunakan sebagai validasi teknis *pipeline* sebelum data primer lengkap tersedia.
 
 # %% [markdown]
-# ## 0. Setup Google Colab (jalankan sel ini PERTAMA)
-# Sel di bawah otomatis **me-mount Google Drive** dan pindah ke folder `notebooks/` proyek, supaya path relatif
-# (`../data/raw`, `../data/clean`, `../src`) tetap benar. Di Jupyter lokal sel ini tidak melakukan apa-apa.
-#
-# **Syarat:** seluruh folder `ds_pipeline_sumber_urip/` (berisi `data/`, `notebooks/`, `src/`, dst.) sudah ada di Google Drive.
-# Jika letaknya bukan di `MyDrive/ds_pipeline_sumber_urip`, ubah `PROJECT_DIR` di bawah.
+# ## 0. Persiapan Lingkungan (Lokal & Google Colab)
+# Sel di bawah mendukung eksekusi langsung di Jupyter/VS Code lokal maupun Google Colab.  
+# Jika dijalankan di **Google Colab**, pastikan folder `Data_Dashboard/` sudah diunggah ke Google Drive agar jalur relatif (`../data/raw`, `../data/analysis`) terbaca otomatis. Pada lingkungan lokal, sel ini cukup memastikan direktori kerja berada pada `notebooks/`.
 
 # %%
 import os, sys, glob
 if "google.colab" in sys.modules:
     from google.colab import drive
     drive.mount("/content/drive")
-    PROJECT_DIR = "/content/drive/MyDrive/ds_pipeline_sumber_urip"   # <-- UBAH jika folder Anda di tempat lain
-    if not os.path.isdir(PROJECT_DIR):                                 # cari otomatis di seluruh Drive
-        hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
+    PROJECT_DIR = "/content/drive/MyDrive/Data_Dashboard"   # Ubah jika nama/lokasi folder di Drive berbeda
+    if not os.path.isdir(PROJECT_DIR):
+        hit = glob.glob("/content/drive/MyDrive/**/Data_Dashboard", recursive=True)
+        if not hit:
+            hit = glob.glob("/content/drive/MyDrive/**/ds_pipeline_sumber_urip", recursive=True)
         if hit: PROJECT_DIR = hit[0]
     assert os.path.isdir(f"{PROJECT_DIR}/data"), (
-        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Upload folder ds_pipeline_sumber_urip ke Google Drive "
-        "lalu perbaiki PROJECT_DIR.")
+        f"Folder proyek tidak ditemukan di {PROJECT_DIR}. Pastikan folder Data_Dashboard berada di Google Drive.")
     os.chdir(f"{PROJECT_DIR}/notebooks")
 print("Folder kerja:", os.getcwd())
 
@@ -45,9 +45,16 @@ except NameError:
     display = print
 
 # %% [markdown]
-# ## 1. Gathering Data
-# Data mentah berasal dari 6 tabel: cabang, produk, pelanggan, transaksi, detail transaksi, dan stok (inventory).
-# Pada proyek nyata, tabel ini dihasilkan dari digitalisasi buku/nota Sumber Urip.
+# ## 1. Gathering Data (Pengumpulan 6 Tabel Operasional)
+# Sistem pencatatan Kios Sumber Urip dimodelkan menjadi 6 tabel relasional utama:
+# - `branches`: Master 3 gerai cabang di Karangasem (`BR01` Padang Kerta, `BR02` Jalan Nenas, `BR03` Paye).
+# - `products`: Katalog suku cadang fisik & layanan `Jasa servis` lengkap dengan kategori, harga jual daftar, batas diskon, dan stok minimum.
+# - `customers`: Segmen pelanggan (`umum`, `rekanan`, `keluarga`, `pemerintah`) beserta persentase komisi rekanan (`partner_fee_pct`).
+# - `transactions`: Header transaksi harian (omzet kotor, diskon, omzet bersih, total modal, biaya rekanan, laba kotor).
+# - `transaction_details`: Rincian item per nota transaksi (`product_id`, kuantitas, harga satuan, diskon item, subtotal).
+# - `inventory`: Catatan saldo stok bulanan per cabang dan SKU fisik (`initial_stock`, `stock_in`, `stock_out`, `ending_stock`).
+#
+# Seluruh kolom dimuat sebagai **`dtype=str` (teks)** terlebih dahulu agar angka berformat titik ribuan Indonesia (contoh `"192.000"`) atau tanggal berformat lokal tidak salah ditafsirkan otomatis oleh Pandas sebelum diaudit.
 
 # %%
 tables = ["branches", "products", "customers", "transactions", "transaction_details", "inventory"]
@@ -224,7 +231,11 @@ print(f"{len(report)} jenis masalah data ditemukan.")
 display(report)
 
 # %% [markdown]
-# ### Kesimpulan assessing
-# - Data mentah **belum layak dianalisis**: ada duplikat, nilai kosong, format campur, label tidak konsisten, outlier, relasi yatim, dan angka yang tidak sesuai rumus.
-# - Semua masalah **dapat ditangani dengan alasan yang dapat dipertanggungjawabkan** (rekonsiliasi dengan tabel lain atau rumus), tanpa menghapus data secara sembarangan.
-# - Langkah berikutnya: `02_cleaning.ipynb`.
+# ### Ringkasan Kesimpulan Tahap Assessing
+# Hasil audit di atas membuktikan bahwa **data mentah belum layak langsung dipakai untuk analisis bisnis, pelatihan model AI, maupun impor ke basis data aplikasi** karena:
+# 1. Terdapat **duplikasi baris** pada `transactions`, `transaction_details`, dan `inventory`, serta *near-duplicate* berkode `-DUP` / akhiran huruf pada master `products` dan `customers`.
+# 2. Penulisan **format tanggal dan angka tidak seragam** (`YYYY-MM-DD`, `DD/MM/YYYY`, `DD-Mon-YYYY`; nilai uang dengan `"Rp"`/`"."` dan jumlah dengan `"pcs"`/`"-"`) sehingga gagal diproses secara numerik langsung.
+# 3. Ditemukan **variasi penamaan cabang (19 varian untuk 3 cabang) dan kategori**, serta **nilai kosong** pada kolom kunci (`customer_type`, `discount_amount`, `cost_price`, `product_id`, `brand`, `stock_date`).
+# 4. Ditemukan **anomali integritas & relasi**: harga satuan melenceng 10× dari harga master, kuantitas bertanda negatif padahal subtotal positif, *foreign key yatim* pada `transaction_details`, serta saldo akhir `inventory` yang tidak konsisten dengan `initial + in - out`.
+#
+# Seluruh temuan pada `assessing_report.csv` di atas diproses secara deterministik dan terdokumentasi di notebook **`02_cleaning.ipynb`**.

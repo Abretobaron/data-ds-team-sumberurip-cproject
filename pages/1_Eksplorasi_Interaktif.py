@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Dashboard Streamlit - Kios Sumber Urip (Data Science)
-Jalankan:  streamlit run dashboard/app.py
-Data bawaan dibaca dari data/clean dan data/analysis (hasil notebook 01-04). Data baru dapat diunggah lewat sidebar."""
+Jalankan:  streamlit run app.py
+Data bawaan dibaca dari data/clean dan data/analysis (hasil pipeline 01-05). Mendukung unggah CSV & PostgreSQL live."""
 from pathlib import Path
 import os
 import sys
@@ -379,4 +379,4 @@ with tab_info:
         st.markdown("**Masalah data yang ditemukan (assessing)**"); st.dataframe(ar, use_container_width=True, hide_index=True)
     if not cl.empty:
         st.markdown("**Penanganan yang dilakukan (cleaning log)**"); st.dataframe(cl, use_container_width=True, hide_index=True)
-    st.markdown("**Keterbatasan**: periode data 10 bulan (Jan–Okt 2026, simulasi referensi buku Sumber Urip); belum ada data retur; waktu tunggu pemasok masih berupa asumsi. Perbarui dengan data transaksi terbaru dari buku Sumber Urip secara berkala.")
+    st.markdown("**Keterbatasan & Cakupan Data:** Periode dataset saat ini mencakup 10 bulan (Jan–Okt 2026) berlabel `synthetic` berdasarkan referensi buku kas fisik & pricelist ban IRC Kios Sumber Urip, belum mencakup transaksi pengembalian barang (*retur*), dan waktu tunggu pemasok (*lead time*) menggunakan asumsi simulasi 3 hari. Mode *Live Database (PostgreSQL)* memperbarui analitik transaksi pada Tab 1–3 secara langsung, sedangkan Tab 4–5 menampilkan ringkasan pra-hitung hasil model di `data/analysis/`.")
