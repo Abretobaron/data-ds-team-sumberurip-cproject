@@ -11,7 +11,7 @@ Repositori ini memuat keseluruhan alur kerja jalur **Data Science Specialist** p
 ---
 
 ## 1. Tim Pengembang (`A26-CS188`)
-| Nama & ID Peserta | Jalur Pembelajaran | Tanggung Jawab dalam Solusi Terpadu |
+| Nama & ID Peserta | Learning Path | Tanggung Jawab |
 |---|---|---|
 | **I Gusti Ngurah Abre Pramana** (`ds014b6y0751`) | Data Science Specialist | Perluasan dataset 10 bulan & 20 layanan `Jasa servis`, EDA 6 pertanyaan bisnis, pemodelan *forecasting*, klasifikasi risiko stok 3 kelas (+7 fitur), dasbor Streamlit & deployment cloud, serta dokumentasi repositori |
 | **Putu Ayu Dinda Pramiswari** (`ds014b6x1449`) | Data Science Specialist | Transkripsi *pricelist* ban IRC & aturan diskon pemilik, perancangan *wrangling* awal (`01`–`02`), 27 pemeriksaan integritas (`validate_dataset.py`), kamus data, dan paket serah terima dasar |
